@@ -1,0 +1,87 @@
+{% extends "user/base_user.html" %}
+{% block title %}Farm registry — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Farm registry{% endblock %}
+{% block user_subtitle %}Register every parcel you monitor. Farm records link monitoring entries, predictions, soil tests, and yield estimates for consistent reporting.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Farms</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-xl-5">
+    <div class="user-panel h-100">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Add a farm</h2>
+          <p class="user-panel-desc">Provide the best available location label; area is in hectares (ha).</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Farm or block name <span class="text-danger">*</span></label>
+            <input name="farm_name" class="form-control" required placeholder="e.g. North block — Rice">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Location / village / district</label>
+            <input name="location_name" class="form-control" placeholder="e.g. Taluk, District, State">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Total land area (hectares)</label>
+            <input type="number" step="0.01" min="0" name="total_area_ha" class="form-control" placeholder="0.00">
+            <div class="user-form-hint">1 ha = 10,000 m². Use decimal for sub-hectare plots.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Dominant soil type</label>
+            <input name="soil_type" class="form-control" placeholder="e.g. Clay loam, Red laterite">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Irrigation method</label>
+            <input name="irrigation_type" class="form-control" placeholder="e.g. Drip, flood, rain-fed">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Main crop (reference)</label>
+            <input name="main_crop" class="form-control" placeholder="Primary crop for this season">
+          </div>
+          <button type="submit" class="btn btn-agri px-4">Save farm</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Your farms ({{ farms|length }})</h2>
+          <p class="user-panel-desc">Edit attributes anytime. Deleting a farm does not automatically delete historical predictions—contact admin if you need data purged.</p>
+        </div>
+      </div>
+      <div class="user-panel-body p-0">
+        <div class="user-table-wrap border-0 rounded-0">
+          <table class="table table-hover mb-0 align-middle">
+            <thead><tr><th>Farm</th><th>Location</th><th>Area (ha)</th><th>Soil / water</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              {% for f in farms %}
+              <tr>
+                <td class="fw-semibold">{{ f.farm_name }}</td>
+                <td class="small text-muted">{{ f.location_name or '—' }}</td>
+                <td>{{ f.total_area_ha if f.total_area_ha is not none else '—' }}</td>
+                <td class="small">{{ f.soil_type or '—' }}<br><span class="text-muted">{{ f.irrigation_type or '' }}</span></td>
+                <td class="text-end text-nowrap">
+                  <a href="{{ url_for('user.farm_edit', fid=f.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form action="{{ url_for('user.farm_delete', fid=f.id) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this farm record?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-5">No farms yet. Add your first parcel using the form on the left.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "user/base_user.html" %}
+{% block title %}Feedback &amp; queries — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Feedback &amp; support queries{% endblock %}
+{% block user_subtitle %}Submit operational questions, data issues, or enhancement requests. Administrators see all tickets and can mark them resolved with a written response—visible here for your records.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Feedback</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="user-panel h-100">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">New message</h2>
+      </div>
+      <div class="user-panel-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Subject</label>
+            <input name="subject" class="form-control" placeholder="Short summary (e.g. Dataset upload error)">
+            <div class="user-form-hint">Optional but helps admins triage faster.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message <span class="text-danger">*</span></label>
+            <textarea name="message" class="form-control" rows="6" required placeholder="Describe steps, farm name, approximate time, and what you expected vs. what happened."></textarea>
+          </div>
+          <button type="submit" class="btn btn-agri px-4">Submit ticket</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title mb-1">Your tickets</h2>
+          <p class="user-panel-desc mb-0">Status <code>pending</code> means awaiting administrator action; <code>resolved</code> includes their reply when provided.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        {% for i in items %}
+        <div class="border rounded-3 p-3 mb-3 {% if i.status == 'resolved' %}bg-light{% else %}bg-white{% endif %}">
+          <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div>
+              <strong>{{ i.subject or 'General' }}</strong>
+              <div class="text-muted small">{{ i.created_at.strftime('%Y-%m-%d %H:%M') if i.created_at else '' }}</div>
+            </div>
+            {% if i.status == 'resolved' %}
+            <span class="badge bg-success rounded-pill">Resolved</span>
+            {% else %}
+            <span class="badge bg-warning text-dark rounded-pill">Pending</span>
+            {% endif %}
+          </div>
+          <p class="mb-2 mt-2">{{ i.message }}</p>
+          {% if i.admin_response %}
+          <div class="alert alert-success py-2 px-3 mb-0 small">
+            <strong>Administrator reply:</strong> {{ i.admin_response }}
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">You have not submitted any feedback yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

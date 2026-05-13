@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Farms — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Farm registry{% endblock %}
+{% block admin_subtitle %}Full CRUD: create parcels for any user, edit ownership or agronomic metadata, remove invalid rows.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Farms</li>{% endblock %}
+{% block admin_body %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('admin.farm_create') }}" class="btn btn-dark btn-sm rounded-pill"><i class="bi bi-plus-lg"></i> Add farm</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><input class="form-control form-control-sm" name="q" value="{{ search }}" placeholder="Crop, location, owner username"></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary" type="submit">Search</button></div>
+</form>
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <div class="admin-table-wrap border-0 rounded-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+          <thead><tr><th>ID</th><th>Farm</th><th>Owner</th><th>Location</th><th>Area ha</th><th>Crop</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for f in farms %}
+            <tr>
+              <td>{{ f.id }}</td>
+              <td class="fw-medium">{{ f.farm_name }}</td>
+              <td><a href="{{ url_for('admin.user_detail', uid=f.user_id) }}">{{ f.owner.username }}</a></td>
+              <td class="small">{{ f.location_name or '—' }}</td>
+              <td>{{ f.total_area_ha if f.total_area_ha is not none else '—' }}</td>
+              <td class="small">{{ f.main_crop or '—' }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('admin.farm_edit', fid=f.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form class="d-inline" method="post" action="{{ url_for('admin.farm_delete', fid=f.id) }}" onsubmit="return confirm('Delete farm?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No farms.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

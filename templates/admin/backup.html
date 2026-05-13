@@ -1,0 +1,37 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Backup — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Backup &amp; restore{% endblock %}
+{% block admin_subtitle %}JSON export covers core relational tables; SQLite copy is a byte-identical database snapshot when using the default driver.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Backup</li>{% endblock %}
+{% block admin_body %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="admin-panel">
+      <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Export JSON</h2></div>
+      <div class="admin-panel-body">
+        <p class="small text-muted">Users, farms, predictions, monitoring rows, feedback.</p>
+        <form method="post"><input type="hidden" name="action" value="export"><button type="submit" class="btn btn-dark">Run export</button></form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-panel">
+      <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">SQLite file copy</h2></div>
+      <div class="admin-panel-body">
+        <form method="post"><input type="hidden" name="action" value="sqlite"><button type="submit" class="btn btn-outline-dark">Copy .db</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="admin-panel mt-4">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Restore JSON (merge)</h2></div>
+  <div class="admin-panel-body">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="restore">
+      <input type="file" name="file" class="form-control mb-2" accept=".json">
+      <button type="submit" class="btn btn-warning btn-sm">Upload &amp; merge users</button>
+    </form>
+    <p class="small text-muted mb-0 mt-2">Restore merges missing user IDs only; validate in a staging copy first.</p>
+  </div>
+</div>
+{% endblock %}

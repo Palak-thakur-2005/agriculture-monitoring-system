@@ -1,0 +1,32 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{% if farm %}Edit farm{% else %}Add farm{% endif %} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}{% if farm %}Edit farm{% else %}Register farm{% endif %}{% endblock %}
+{% block admin_subtitle %}Assign to a farmer account. Reassigning owner updates linkage for future submissions only—historical rows keep prior IDs unless edited in Monitoring.{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.farms') }}">Farms</a></li>
+<li class="breadcrumb-item active" aria-current="page">{% if farm %}Edit #{{ farm.id }}{% else %}Create{% endif %}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:560px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">Owner (user)</label>
+        <select name="user_id" class="form-select" required>
+          {% for u in users_list %}
+          <option value="{{ u.id }}" {{ 'selected' if farm and farm.user_id == u.id }}>{{ u.username }} — {{ u.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-2"><label class="form-label">Farm name</label><input name="farm_name" class="form-control" required value="{{ farm.farm_name if farm else '' }}"></div>
+      <div class="mb-2"><label class="form-label">Location</label><input name="location_name" class="form-control" value="{{ farm.location_name if farm else '' }}"></div>
+      <div class="mb-2"><label class="form-label">Area (ha)</label><input type="number" step="0.01" name="total_area_ha" class="form-control" value="{{ farm.total_area_ha if farm and farm.total_area_ha is not none else '' }}"></div>
+      <div class="mb-2"><label class="form-label">Soil type</label><input name="soil_type" class="form-control" value="{{ farm.soil_type if farm else '' }}"></div>
+      <div class="mb-2"><label class="form-label">Irrigation</label><input name="irrigation_type" class="form-control" value="{{ farm.irrigation_type if farm else '' }}"></div>
+      <div class="mb-3"><label class="form-label">Main crop</label><input name="main_crop" class="form-control" value="{{ farm.main_crop if farm else '' }}"></div>
+      <button type="submit" class="btn btn-dark">Save</button>
+      <a href="{{ url_for('admin.farms') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

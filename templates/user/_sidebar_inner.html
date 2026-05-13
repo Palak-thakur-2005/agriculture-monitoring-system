@@ -1,0 +1,37 @@
+{# Shared sidebar body: desktop aside + mobile offcanvas #}
+<div class="user-sidebar-brand">
+  <span class="user-sidebar-logo"><i class="bi bi-grid-1x2-fill"></i></span>
+  <div>
+    <div class="user-sidebar-title">Farmer portal</div>
+    <div class="user-sidebar-tagline">Monitoring &amp; ML workspace</div>
+  </div>
+</div>
+
+<div class="user-sidebar-section-label">Overview</div>
+<a href="{{ url_for('user.dashboard') }}" class="user-side-link {% if ep == 'user.dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+
+<div class="user-sidebar-section-label">Account &amp; land</div>
+<a href="{{ url_for('user.profile') }}" class="user-side-link {% if ep == 'user.profile' %}active{% endif %}"><i class="bi bi-person-badge"></i><span>Profile &amp; security</span></a>
+<a href="{{ url_for('user.farms') }}" class="user-side-link {% if ep in ('user.farms', 'user.farm_edit') %}active{% endif %}"><i class="bi bi-geo-alt"></i><span>Farm registry</span></a>
+
+<div class="user-sidebar-section-label">Field observations</div>
+<a href="{{ url_for('user.crop_entry') }}" class="user-side-link {% if ep == 'user.crop_entry' %}active{% endif %}"><i class="bi bi-clipboard-data"></i><span>Crop monitoring entry</span></a>
+
+<div class="user-sidebar-section-label">ML &amp; intelligence</div>
+<a href="{{ url_for('user.datasets') }}" class="user-side-link {% if ep == 'user.datasets' %}active{% endif %}"><i class="bi bi-database"></i><span>Datasets &amp; training</span></a>
+<a href="{{ url_for('user.predict_crop_view') }}" class="user-side-link {% if ep == 'user.predict_crop_view' %}active{% endif %}"><i class="bi bi-leaf"></i><span>Crop recommendation</span></a>
+<a href="{{ url_for('user.soil_monitor') }}" class="user-side-link {% if ep == 'user.soil_monitor' %}active{% endif %}"><i class="bi bi-droplet-half"></i><span>Soil condition</span></a>
+<a href="{{ url_for('user.yield_estimate') }}" class="user-side-link {% if ep == 'user.yield_estimate' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i><span>Yield estimation</span></a>
+<a href="{{ url_for('user.risk_check') }}" class="user-side-link {% if ep == 'user.risk_check' %}active{% endif %}"><i class="bi bi-shield-exclamation"></i><span>Health &amp; risk check</span></a>
+
+<div class="user-sidebar-section-label">Records &amp; reports</div>
+<a href="{{ url_for('user.monitoring_list') }}" class="user-side-link {% if ep == 'user.monitoring_list' %}active{% endif %}"><i class="bi bi-list-ul"></i><span>Monitoring records</span></a>
+<a href="{{ url_for('user.prediction_history') }}" class="user-side-link {% if ep == 'user.prediction_history' %}active{% endif %}"><i class="bi bi-clock-history"></i><span>Prediction history</span></a>
+<a href="{{ url_for('user.reports_charts') }}" class="user-side-link {% if ep == 'user.reports_charts' %}active{% endif %}"><i class="bi bi-bar-chart-line"></i><span>Visual analytics</span></a>
+
+<div class="user-sidebar-section-label">Support</div>
+<a href="{{ url_for('user.feedback') }}" class="user-side-link {% if ep == 'user.feedback' %}active{% endif %}"><i class="bi bi-chat-dots"></i><span>Feedback &amp; queries</span></a>
+
+<div class="user-sidebar-footer mt-auto pt-3">
+  <a href="{{ url_for('main.landing') }}" class="user-side-link subtle"><i class="bi bi-house"></i><span>Public site</span></a>
+</div>

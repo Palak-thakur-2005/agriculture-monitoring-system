@@ -1,0 +1,99 @@
+{% extends "user/base_user.html" %}
+{% block title %}Datasets &amp; training — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Datasets &amp; model training{% endblock %}
+{% block user_subtitle %}Training reads the <strong>active</strong> CSV from disk (admin-selected upload or bundled file). All preprocessing and model fitting run locally—no cloud ML APIs.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Datasets &amp; training</li>
+{% endblock %}
+{% block user_body %}
+<div class="user-panel mb-4">
+  <div class="user-panel-header">
+    <div>
+      <h2 class="user-panel-title">Active data source</h2>
+      <p class="user-panel-desc">The training job uses one file at a time. Administrators can upload replacements and mark which CSV is active.</p>
+    </div>
+  </div>
+  <div class="user-panel-body">
+    <div class="row g-3 align-items-start">
+      <div class="col-md-8">
+        {% if active_csv_name %}
+        <p class="mb-1"><strong>File in use:</strong> <code>{{ active_csv_name }}</code></p>
+        <p class="small text-muted mb-0 text-break">Full path (server): {{ active_csv_path }}</p>
+        {% elif has_default %}
+        <p class="mb-0"><span class="user-chip user-chip-ok"><i class="bi bi-check2"></i> Bundled sample</span> <code>data/crop_recommendation.csv</code> is available. An admin can register it explicitly for bookkeeping.</p>
+        {% else %}
+        <p class="mb-0 text-warning"><i class="bi bi-exclamation-triangle"></i> No CSV resolved. Contact an administrator to upload data or restore the default file.</p>
+        {% endif %}
+      </div>
+      <div class="col-md-4">
+        <div class="user-aside-help mb-0">
+          <h6>Pipeline (automated)</h6>
+          <ol class="small mb-0 ps-3">
+            <li>Drop null rows on target</li>
+            <li>Remove duplicate rows</li>
+            <li>Encode categoricals; impute numerics</li>
+            <li>Train / test split &amp; fit RandomForest</li>
+            <li>Persist <code>.pkl</code> under <code>instance/models</code></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="user-panel h-100">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">Registered dataset files</h2>
+      </div>
+      <div class="user-panel-body p-0">
+        <div class="user-table-wrap border-0 rounded-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Original name</th><th>Rows</th><th>Columns</th><th>Uploaded</th><th>Training</th></tr></thead>
+            <tbody>
+              {% for d in datasets %}
+              <tr>
+                <td class="fw-medium">{{ d.original_filename }}</td>
+                <td>{{ d.records_count }}</td>
+                <td>{{ d.columns_count }}</td>
+                <td class="small text-muted">{{ d.upload_date.strftime('%Y-%m-%d %H:%M') if d.upload_date else '—' }}</td>
+                <td>{% if d.is_training_selected %}<span class="badge bg-success">Active</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No uploads logged. Default file may still be used when present on disk.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="user-panel mb-3">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">Start training</h2>
+      </div>
+      <div class="user-panel-body">
+        <p class="small text-muted">This may take from a few seconds to a minute depending on dataset size and CPU. You will be returned here with a status message.</p>
+        <form method="post" action="{{ url_for('user.ml_train') }}">
+          <button type="submit" class="btn btn-agri w-100 py-2" onclick="return confirm('Start full training run (crop + yield + risk when columns exist)?');">
+            <i class="bi bi-cpu me-2"></i>Train / refresh all models
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="user-panel">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0 small">Post-training status</h2></div>
+      <div class="user-panel-body">
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-2">{% if models.crop %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %} Crop classifier (target: <code>label</code>)</li>
+          <li class="mb-2">{% if models.yield %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %} Yield regressor (needs <code>yield_kg_per_ha</code>)</li>
+          <li class="mb-0">{% if models.risk %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %} Risk classifier (needs <code>risk_level</code>)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Yield records — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Yield estimates{% endblock %}
+{% block admin_subtitle %}Regression outputs stored per user. Edit numeric estimate or raw JSON payload; delete mistaken runs.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Yield records</li>{% endblock %}
+{% block admin_body %}
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead><tr><th>ID</th><th>When</th><th>User</th><th>kg/ha</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td class="small">{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</td>
+          <td>{{ r.user.username }}</td>
+          <td>{% if r.estimated_yield_kg_ha is not none %}{{ r.estimated_yield_kg_ha|round(1) }}{% else %}—{% endif %}</td>
+          <td class="text-end">
+            <a href="{{ url_for('admin.yield_edit', yid=r.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.yield_delete', yid=r.id) }}" onsubmit="return confirm('Delete?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">None.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Predictions — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Prediction supervision{% endblock %}
+{% block admin_subtitle %}Audit user outputs, open JSON inputs, correct labels if data entry errors occurred, or purge junk rows.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Predictions</li>{% endblock %}
+{% block admin_body %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><input class="form-control form-control-sm" name="q" value="{{ search }}" placeholder="User or result"></div>
+  <div class="col-auto">
+    <select name="type" class="form-select form-select-sm">
+      <option value="">All types</option>
+      <option value="crop" {{ 'selected' if ptype=='crop' }}>crop</option>
+      <option value="soil" {{ 'selected' if ptype=='soil' }}>soil</option>
+      <option value="yield" {{ 'selected' if ptype=='yield' }}>yield</option>
+      <option value="risk" {{ 'selected' if ptype=='risk' }}>risk</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <div class="admin-table-wrap border-0 rounded-0">
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>ID</th><th>When</th><th>User</th><th>Type</th><th>Result</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for p in rows %}
+          <tr>
+            <td>{{ p.id }}</td>
+            <td class="small text-nowrap">{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '' }}</td>
+            <td>{{ p.user.username }}</td>
+            <td>{{ p.prediction_type }}</td>
+            <td><a href="{{ url_for('admin.prediction_detail', pid=p.id) }}">{{ p.result_label }}</a></td>
+            <td class="text-end">
+              <form class="d-inline" method="post" action="{{ url_for('admin.prediction_delete', pid=p.id) }}" onsubmit="return confirm('Delete?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No rows.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

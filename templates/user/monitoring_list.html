@@ -1,0 +1,79 @@
+{% extends "user/base_user.html" %}
+{% block title %}Monitoring records — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Monitoring records{% endblock %}
+{% block user_subtitle %}Search and audit every structured observation you submitted. Deleting a row here removes it from this table only; related predictions remain until removed separately.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Monitoring records</li>
+{% endblock %}
+{% block user_body %}
+<div class="user-panel mb-4">
+  <div class="user-panel-header">
+    <h2 class="user-panel-title mb-0">Filter</h2>
+  </div>
+  <div class="user-panel-body">
+    <form class="row g-2 align-items-end flex-wrap" method="get">
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">From date</label>
+        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ request.args.get('date_from','') }}">
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">To date</label>
+        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ request.args.get('date_to','') }}">
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">Crop contains</label>
+        <input type="text" name="crop" class="form-control form-control-sm" value="{{ request.args.get('crop','') }}" placeholder="e.g. rice">
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">Farm name contains</label>
+        <input type="text" name="farm" class="form-control form-control-sm" value="{{ request.args.get('farm','') }}">
+      </div>
+      <div class="col-12 col-md-auto">
+        <button class="btn btn-agri btn-sm px-3" type="submit">Apply filters</button>
+        <a href="{{ url_for('user.monitoring_list') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+    <p class="small text-muted mb-0 mt-2">Showing up to 200 matching rows, newest first.</p>
+  </div>
+</div>
+
+<div class="user-panel">
+  <div class="user-panel-header">
+    <h2 class="user-panel-title mb-0">Results ({{ rows|length }})</h2>
+    <a href="{{ url_for('user.crop_entry') }}" class="btn btn-sm btn-outline-success rounded-pill">New entry</a>
+  </div>
+  <div class="user-panel-body p-0">
+    <div class="user-table-wrap border-0 rounded-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle small">
+          <thead><tr><th>Recorded</th><th>Crop / season</th><th>Farm</th><th>Env.</th><th>NPK</th><th>pH</th><th>Final</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td class="text-nowrap">{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '—' }}</td>
+              <td>
+                <div class="fw-medium">{{ r.crop_name or '—' }}</div>
+                <div class="text-muted" style="font-size:0.72rem">{{ r.crop_season or '' }}</div>
+              </td>
+              <td class="text-muted">{{ r.farm.farm_name if r.farm else '—' }}</td>
+              <td class="text-muted text-nowrap">T {{ r.temperature if r.temperature is not none else '—' }}<br>H {{ r.humidity if r.humidity is not none else '—' }}</td>
+              <td class="text-muted text-nowrap">{% if r.nitrogen is not none and r.phosphorus is not none and r.potassium is not none %}{{ r.nitrogen|round|int }}-{{ r.phosphorus|round|int }}-{{ r.potassium|round|int }}{% else %}—{% endif %}</td>
+              <td>{{ r.soil_ph if r.soil_ph is not none else '—' }}</td>
+              <td>{% if r.is_final %}<span class="badge bg-success">Final</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('user.monitoring_delete', eid=r.id) }}" class="d-inline" onsubmit="return confirm('Permanently delete this monitoring row?');">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-5">No records match your filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

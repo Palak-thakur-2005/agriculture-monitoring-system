@@ -1,0 +1,79 @@
+{% extends "user/base_user.html" %}
+{% block title %}Visual analytics — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Visual analytics{% endblock %}
+{% block user_subtitle %}Charts are rendered server-side with matplotlib (PNG → base64). No external charting APIs—suitable for air-gapped deployments. Refresh after adding new predictions or monitoring rows.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Charts</li>
+{% endblock %}
+{% block user_body %}
+<div class="user-panel mb-4">
+  <div class="user-panel-body">
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-3">
+        <div class="border rounded-3 p-3 h-100 bg-white">
+          <div class="small text-uppercase text-muted fw-bold mb-1">Predictions</div>
+          <div class="fs-4 fw-bold text-success">Distribution</div>
+          <p class="small text-muted mb-0">Counts of result labels across your history.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="border rounded-3 p-3 h-100 bg-white">
+          <div class="small text-uppercase text-muted fw-bold mb-1">Monitoring</div>
+          <div class="fs-4 fw-bold text-success">Cadence</div>
+          <p class="small text-muted mb-0">Monthly observation frequency.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="border rounded-3 p-3 h-100 bg-white">
+          <div class="small text-uppercase text-muted fw-bold mb-1">Soil</div>
+          <div class="fs-4 fw-bold text-success">pH trend</div>
+          <p class="small text-muted mb-0">Sequential pH from soil assessments.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="border rounded-3 p-3 h-100 bg-white">
+          <div class="small text-uppercase text-muted fw-bold mb-1">Yield</div>
+          <div class="fs-4 fw-bold text-success">Comparison</div>
+          <p class="small text-muted mb-0">Recent estimated kg/ha by farm label.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0">Crop-wise prediction count</h2></div>
+      <div class="user-panel-body text-center bg-light rounded-bottom">
+        <img class="img-fluid rounded shadow-sm" src="data:image/png;base64,{{ img1 }}" alt="Crop prediction counts chart">
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0">Monthly monitoring entries</h2></div>
+      <div class="user-panel-body text-center bg-light rounded-bottom">
+        <img class="img-fluid rounded shadow-sm" src="data:image/png;base64,{{ img2 }}" alt="Monthly monitoring chart">
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0">Soil pH trend</h2></div>
+      <div class="user-panel-body text-center bg-light rounded-bottom">
+        <img class="img-fluid rounded shadow-sm" src="data:image/png;base64,{{ img3 }}" alt="Soil pH trend chart">
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0">Yield estimation comparison</h2></div>
+      <div class="user-panel-body text-center bg-light rounded-bottom">
+        <img class="img-fluid rounded shadow-sm" src="data:image/png;base64,{{ img4 }}" alt="Yield comparison chart">
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

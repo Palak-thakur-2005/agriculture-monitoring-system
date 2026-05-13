@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}User {{ user.username }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}User profile{% endblock %}
+{% block admin_subtitle %}{{ user.full_name }} · Registered {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ user.username }}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="admin-panel">
+      <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Identity</h2></div>
+      <div class="admin-panel-body">
+        <dl class="row small mb-0">
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ user.email }}</dd>
+          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ user.phone or '—' }}</dd>
+          <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{% if user.is_active %}Active{% else %}Disabled{% endif %}</dd>
+          <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ user.address or '—' }}</dd>
+        </dl>
+        <a href="{{ url_for('admin.user_edit', uid=user.id) }}" class="btn btn-sm btn-primary mt-2">Edit account</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-panel">
+      <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Activity summary</h2></div>
+      <div class="admin-panel-body">
+        <ul class="list-unstyled mb-0">
+          <li>Farms: <strong>{{ farm_count }}</strong></li>
+          <li>Monitoring entries: <strong>{{ monitoring_count }}</strong></li>
+          <li>Predictions: <strong>{{ pred_count }}</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

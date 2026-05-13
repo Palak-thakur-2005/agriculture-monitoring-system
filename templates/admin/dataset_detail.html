@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dataset {{ dataset.original_filename }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Dataset detail{% endblock %}
+{% block admin_subtitle %}Schema preview (first 12 rows). Path is server-local.{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.datasets') }}">Datasets</a></li>
+<li class="breadcrumb-item active" aria-current="page">#{{ dataset.id }}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel mb-3">
+  <div class="admin-panel-body">
+    <dl class="row small mb-0">
+      <dt class="col-sm-3">Filename</dt><dd class="col-sm-9">{{ dataset.original_filename }}</dd>
+      <dt class="col-sm-3">Stored path</dt><dd class="col-sm-9 text-break"><code>{{ dataset.stored_path }}</code></dd>
+      <dt class="col-sm-3">Counts</dt><dd class="col-sm-9">{{ dataset.records_count }} rows × {{ dataset.columns_count }} columns</dd>
+      <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{% if dataset.is_active %}Active{% else %}<span class="text-warning">Archived</span>{% endif %} {% if dataset.is_training_selected %}· <strong>Training selected</strong>{% endif %}</dd>
+    </dl>
+    <div class="mt-2 d-flex flex-wrap gap-2">
+      {% if dataset.is_active %}
+      <form method="post" action="{{ url_for('admin.dataset_select', did=dataset.id) }}"><button class="btn btn-sm btn-success" type="submit">Set as training CSV</button></form>
+      <form method="post" action="{{ url_for('admin.dataset_delete', did=dataset.id) }}" onsubmit="return confirm('Archive?');"><button class="btn btn-sm btn-outline-warning" type="submit">Archive</button></form>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.dataset_restore', did=dataset.id) }}"><button class="btn btn-sm btn-primary" type="submit">Restore to catalog</button></form>
+      {% endif %}
+      <a href="{{ url_for('admin.datasets') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+    </div>
+  </div>
+</div>
+{% if preview_error %}
+<div class="alert alert-danger">Preview error: {{ preview_error }}</div>
+{% elif preview_rows %}
+<div class="admin-panel">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Column names</h2></div>
+  <div class="admin-panel-body"><code>{{ columns | join(', ') }}</code></div>
+</div>
+<div class="admin-panel mt-3">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Sample rows</h2></div>
+  <div class="admin-panel-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered mb-0">
+        <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in preview_rows %}
+          <tr>{% for cell in row %}<td class="small">{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">File missing or empty.</p>
+{% endif %}
+{% endblock %}

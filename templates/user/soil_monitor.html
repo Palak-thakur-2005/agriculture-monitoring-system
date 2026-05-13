@@ -1,0 +1,84 @@
+{% extends "user/base_user.html" %}
+{% block title %}Soil condition — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Soil condition assessment{% endblock %}
+{% block user_subtitle %}Rule-based scoring maps your NPK, pH, and moisture into <strong>Suitable</strong>, <strong>Moderate</strong>, or <strong>Poor</strong> bands for quick triage. Each run is stored for trend charts.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Soil condition</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Soil test inputs</h2>
+          <p class="user-panel-desc">Use the same measurement basis for each submission so historical charts remain comparable.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Farm (optional)</label>
+            <select name="farm_id" class="form-select">
+              <option value="">—</option>
+              {% for f in farms %}<option value="{{ f.id }}">{{ f.farm_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nitrogen (N)</label>
+              <input type="number" step="0.1" name="nitrogen" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phosphorus (P)</label>
+              <input type="number" step="0.1" name="phosphorus" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Potassium (K)</label>
+              <input type="number" step="0.1" name="potassium" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">pH</label>
+              <input type="number" step="0.01" name="soil_ph" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Soil moisture (%)</label>
+              <input type="number" step="0.1" name="soil_moisture" class="form-control" required>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-agri px-4">Evaluate condition</button>
+          </div>
+        </form>
+        {% if result %}
+        <div class="alert alert-info mt-4 mb-0">
+          <strong>Condition band:</strong>
+          {% if result == 'Suitable' %}<span class="badge bg-success ms-1">{{ result }}</span>
+          {% elif result == 'Moderate' %}<span class="badge bg-warning text-dark ms-1">{{ result }}</span>
+          {% else %}<span class="badge bg-danger ms-1">{{ result }}</span>{% endif %}
+          <p class="small mt-2 mb-0">Stored under soil history and linked in general prediction history as type <code>soil</code>.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="user-aside-help mb-3">
+      <h6>How scoring works</h6>
+      <p class="small mb-2">Points are awarded when N, P, K, pH, and moisture fall inside agronomically sensible windows; totals map to three outcomes. This is transparent and fast—no black-box model.</p>
+      <p class="small mb-0">For ML-driven soil classes, administrators would need labelled soil outcomes in the training CSV.</p>
+    </div>
+    <div class="user-panel">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0 small">Next steps</h2></div>
+      <div class="user-panel-body small">
+        <ul class="mb-0 ps-3">
+          <li class="mb-1">Review <strong>Visual analytics</strong> for pH trends over time.</li>
+          <li class="mb-1">If result is <strong>Poor</strong>, plan resampling or corrective fertilization.</li>
+          <li>Pair with <strong>Crop recommendation</strong> after soil corrections.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

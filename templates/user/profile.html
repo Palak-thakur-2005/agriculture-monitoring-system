@@ -1,0 +1,87 @@
+{% extends "user/base_user.html" %}
+{% block title %}Profile &amp; security — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Profile &amp; security{% endblock %}
+{% block user_subtitle %}Keep your contact details accurate for reports and notifications. Passwords are stored using strong one-way hashing. Profile photo is stored on this server only.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Profile</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Account details</h2>
+          <p class="user-panel-desc">Email and username are fixed after registration. To change them, contact your administrator.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        <form method="post" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full name <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required autocomplete="name">
+              <div class="user-form-hint">As it should appear on PDF exports.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" value="{{ user.email }}" disabled title="Contact admin to change email">
+              <div class="user-form-hint">Login identifier; read-only here.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-control" value="{{ user.username }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="tel" name="phone" class="form-control" value="{{ user.phone or '' }}" autocomplete="tel">
+              <div class="user-form-hint">Optional; useful for field coordination.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Postal / farm address</label>
+              <textarea name="address" class="form-control" rows="3" placeholder="Village, district, state, PIN">{{ user.address or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">New password</label>
+              <input type="password" name="new_password" class="form-control" autocomplete="new-password" minlength="6">
+              <div class="user-form-hint">Leave blank to keep current password. Minimum 6 characters.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm new password</label>
+              <input type="password" name="confirm_password" class="form-control" autocomplete="new-password">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Profile photograph</label>
+              <input type="file" name="profile_photo" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="user-form-hint">PNG, JPG, WebP or GIF. Max size governed by server upload limit.</div>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-agri px-4">Save changes</button>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="user-aside-help mb-3">
+      <h6>Security tips</h6>
+      <ul class="mb-0 ps-3">
+        <li class="mb-2">Use a unique password for this portal.</li>
+        <li class="mb-2">If you forget your password, use <strong>Forgot password</strong> on the login page with your security question, or ask an admin to reset.</li>
+        <li>Sign out when using a shared computer.</li>
+      </ul>
+    </div>
+    {% if user.profile_photo %}
+    <div class="user-panel">
+      <div class="user-panel-header"><h2 class="user-panel-title mb-0">Current photo</h2></div>
+      <div class="user-panel-body text-center">
+        <img src="{{ url_for('static', filename=user.profile_photo) }}" alt="Profile" class="img-fluid rounded-3 shadow-sm" style="max-height:220px">
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "user/base_user.html" %}
+{% block title %}Dashboard — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Dashboard{% endblock %}
+{% block user_subtitle %}Operational overview for your farms: activity, model readiness, and recent intelligence outputs. Data stays on this server—no external prediction APIs.{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Dashboard</li>{% endblock %}
+{% block user_body %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="user-stat-tile">
+      <div class="label">Registered farms</div>
+      <div class="value">{{ farm_count }}</div>
+      <div class="hint">Parcels you track for monitoring &amp; predictions</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="user-stat-tile">
+      <div class="label">Predictions stored</div>
+      <div class="value">{{ pred_count }}</div>
+      <div class="hint">Crop, soil, yield &amp; risk results in your history</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="user-stat-tile">
+      <div class="label">Monitoring entries</div>
+      <div class="value">{{ monitoring_count }}</div>
+      <div class="hint">Structured field readings (NPK, weather, moisture)</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="user-stat-tile">
+      <div class="label">Open feedback</div>
+      <div class="value">{{ feedback_open }}</div>
+      <div class="hint">Items awaiting admin resolution</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="user-panel mb-4">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">ML model readiness</h2>
+          <p class="user-panel-desc">Train models from the <strong>Datasets &amp; training</strong> page. Crop recommendation needs N–P–K, weather, and pH; yield needs a dataset with <code>yield_kg_per_ha</code>; risk needs <code>risk_level</code>.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+          {% if models.crop %}
+          <span class="user-chip user-chip-ok"><i class="bi bi-check-circle-fill"></i> Crop model ready</span>
+          {% else %}
+          <span class="user-chip user-chip-warn"><i class="bi bi-exclamation-circle"></i> Crop model not loaded</span>
+          {% endif %}
+          {% if models.yield %}
+          <span class="user-chip user-chip-ok"><i class="bi bi-check-circle-fill"></i> Yield model ready</span>
+          {% else %}
+          <span class="user-chip user-chip-muted"><i class="bi bi-dash-circle"></i> Yield model optional</span>
+          {% endif %}
+          {% if models.risk %}
+          <span class="user-chip user-chip-ok"><i class="bi bi-check-circle-fill"></i> Risk model ready</span>
+          {% else %}
+          <span class="user-chip user-chip-muted"><i class="bi bi-dash-circle"></i> Risk model optional</span>
+          {% endif %}
+        </div>
+        {% if dataset_name %}
+        <p class="small text-muted mb-0"><strong>Active training file:</strong> {{ dataset_name }}</p>
+        {% else %}
+        <p class="small text-muted mb-0">No CSV registered yet—default bundled dataset may still be used if present under <code>data/</code>.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Secondary activity</h2>
+          <p class="user-panel-desc">Soil assessments, yield runs, and risk checks you have saved.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <div class="text-muted small text-uppercase fw-semibold">Soil records</div>
+            <div class="fs-4 fw-bold text-success">{{ soil_count }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-muted small text-uppercase fw-semibold">Yield estimates</div>
+            <div class="fs-4 fw-bold text-success">{{ yield_count }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-muted small text-uppercase fw-semibold">Risk checks</div>
+            <div class="fs-4 fw-bold text-success">{{ risk_count }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="user-aside-help mb-4">
+      <h6>Quick start</h6>
+      <ol class="mb-0 ps-3">
+        <li class="mb-1">Complete your <strong>profile</strong> and register each <strong>farm</strong> with location and main crop.</li>
+        <li class="mb-1">Enter <strong>crop monitoring</strong> readings; values are validated against admin-defined ranges.</li>
+        <li class="mb-1">Run <strong>training</strong> once your CSV is in place, then use prediction tools.</li>
+        <li>Export <strong>history</strong> as CSV or PDF for records.</li>
+      </ol>
+    </div>
+    <h6 class="text-uppercase text-muted small fw-bold mb-3">Shortcuts</h6>
+    <div class="d-grid gap-2">
+      <a class="user-quick-action" href="{{ url_for('user.crop_entry') }}"><i class="bi bi-clipboard-plus"></i><div><div class="qa-title">New monitoring entry</div><p class="qa-desc">Log temperature, humidity, NPK, pH, moisture</p></div></a>
+      <a class="user-quick-action" href="{{ url_for('user.predict_crop_view') }}"><i class="bi bi-leaf"></i><div><div class="qa-title">Recommend a crop</div><p class="qa-desc">Uses your latest trained classifier</p></div></a>
+      <a class="user-quick-action" href="{{ url_for('user.prediction_history') }}"><i class="bi bi-clock-history"></i><div><div class="qa-title">Review prediction history</div><p class="qa-desc">Filter by type, farm, and date</p></div></a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">Recent predictions</h2>
+        <a href="{{ url_for('user.prediction_history') }}" class="btn btn-sm btn-outline-success rounded-pill">View all</a>
+      </div>
+      <div class="user-panel-body p-0">
+        <div class="user-table-wrap border-0 rounded-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>When</th><th>Type</th><th>Result</th><th>Farm</th></tr></thead>
+            <tbody>
+              {% for p in recent_predictions %}
+              <tr>
+                <td class="text-nowrap small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '—' }}</td>
+                <td><span class="badge bg-light text-dark border">{{ p.prediction_type }}</span></td>
+                <td class="fw-medium">{{ p.result_label or '—' }}</td>
+                <td class="small text-muted">{{ p.farm.farm_name if p.farm else '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted py-4 text-center">No predictions yet. Train a model and run a recommendation.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="user-panel h-100">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">Latest monitoring entries</h2>
+        <a href="{{ url_for('user.monitoring_list') }}" class="btn btn-sm btn-outline-success rounded-pill">Browse</a>
+      </div>
+      <div class="user-panel-body p-0">
+        <div class="user-table-wrap border-0 rounded-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Date</th><th>Crop</th><th>Temp</th><th>N-P-K</th></tr></thead>
+            <tbody>
+              {% for r in recent_monitoring %}
+              <tr>
+                <td class="small">{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '—' }}</td>
+                <td>{{ r.crop_name or '—' }}</td>
+                <td>{{ r.temperature if r.temperature is not none else '—' }}</td>
+                <td class="small text-muted">{% if r.nitrogen is not none and r.phosphorus is not none and r.potassium is not none %}{{ r.nitrogen|round|int }}-{{ r.phosphorus|round|int }}-{{ r.potassium|round|int }}{% else %}—{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted py-4 text-center">No monitoring rows. Add your first entry under Crop monitoring.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if notices %}
+<div class="user-panel mt-4">
+  <div class="user-panel-header">
+    <h2 class="user-panel-title mb-0">Administrator notices</h2>
+    <p class="user-panel-desc mb-0">Broadcast messages visible after login.</p>
+  </div>
+  <div class="user-panel-body">
+    <div class="row g-3">
+      {% for n in notices %}
+      <div class="col-md-6">
+        <div class="card card-agri p-3 user-notice-card h-100">
+          <strong class="d-block">{{ n.title }}</strong>
+          <p class="small text-muted mb-0 mt-2">{{ n.body }}</p>
+          {% if n.created_at %}<div class="mt-2 text-muted" style="font-size:0.7rem">Posted {{ n.created_at.strftime('%Y-%m-%d') }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

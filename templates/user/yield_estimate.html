@@ -1,0 +1,77 @@
+{% extends "user/base_user.html" %}
+{% block title %}Yield estimation — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Yield estimation{% endblock %}
+{% block user_subtitle %}The regressor predicts <code>yield_kg_per_ha</code> when your training file includes that target column alongside the feature set. Outputs are numeric estimates with audit trail.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Yield estimation</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Field &amp; crop drivers</h2>
+          <p class="user-panel-desc">Fields below mirror the trained feature list (excluding the yield target). For categorical columns such as crop <code>label</code>, type the exact spelling used in your CSV.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        {% if not model %}
+        <div class="alert alert-warning border-0 shadow-sm">
+          <h3 class="h6 alert-heading fw-bold mb-2">Yield estimation is not available yet</h3>
+          <p class="mb-2 small">This page needs a <strong>trained yield model</strong>. Training only creates it if your spreadsheet has a column named <code>yield_kg_per_ha</code> (numbers, kg per hectare).</p>
+          <ol class="small mb-3 ps-3">
+            <li>Open <strong>Datasets &amp; training</strong> in the sidebar.</li>
+            <li>Use a CSV that includes <code>yield_kg_per_ha</code> (and the usual N, P, K, weather, pH columns). If yours only has crop names, ask your admin to upload an extended dataset or add that column.</li>
+            <li>Click <strong>Train models</strong> and wait until it finishes.</li>
+            <li>Return here — the form will unlock when a yield model exists.</li>
+          </ol>
+          <a href="{{ url_for('user.datasets') }}" class="btn btn-dark btn-sm">Go to Datasets &amp; training</a>
+        </div>
+        {% else %}
+        <p class="small text-muted mb-3">Model metric shown as R² on hold-out data: <strong>{{ (model.accuracy or 0)|round(3) }}</strong></p>
+        {% endif %}
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Farm (optional)</label>
+            <select name="farm_id" class="form-select">
+              <option value="">—</option>
+              {% for f in farms %}<option value="{{ f.id }}">{{ f.farm_name }}</option>{% endfor %}
+            </select>
+          </div>
+          {% for c in feature_cols %}
+          <div class="mb-3">
+            <label class="form-label"><code>{{ c }}</code></label>
+            <input type="text" name="{{ c }}" class="form-control" required {% if not model %}disabled{% endif %} placeholder="Number or category label">
+            <div class="user-form-hint">Match the type implied by your dataset column.</div>
+          </div>
+          {% endfor %}
+          {% if not feature_cols and model %}
+          <p class="text-muted">No input fields exposed—model metadata may be incomplete. Retrain from Datasets.</p>
+          {% endif %}
+          <button type="submit" class="btn btn-agri px-4" {% if not model %}disabled{% endif %}>Estimate yield</button>
+        </form>
+        {% if estimate is not none %}
+        <div class="alert alert-success mt-4 mb-0">
+          <strong>Estimated yield:</strong> <span class="fs-5">{{ estimate|round(1) }} kg/ha</span>
+          <div class="small mt-2">Record saved with timestamp and farm reference when provided.</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="user-aside-help mb-3">
+      <h6>Good practice</h6>
+      <p class="small mb-0">Compare estimates against your historical <strong>previous yield</strong> entries in monitoring forms. Large gaps may indicate data drift or weather extremes not represented in training.</p>
+    </div>
+    <div class="user-panel">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0 small">Reporting</h2></div>
+      <div class="user-panel-body small">
+        Yield rows appear in <strong>Prediction history</strong> (type <code>yield</code>) and in the yield comparison chart when enough points exist.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

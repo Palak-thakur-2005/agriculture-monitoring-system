@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit monitoring #{{ entry.id }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit monitoring record{% endblock %}
+{% block admin_subtitle %}Record #{{ entry.id }}{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.monitoring_list') }}">Monitoring</a></li>
+<li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:720px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2">
+        <label class="form-label">User</label>
+        <select name="user_id" class="form-select" required>{% for u in users_list %}<option value="{{ u.id }}" {{ 'selected' if u.id == entry.user_id }}>{{ u.username }}</option>{% endfor %}</select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Farm</label>
+        <select name="farm_id" class="form-select">
+          <option value="">—</option>
+          {% for f in farms_all %}<option value="{{ f.id }}" {{ 'selected' if entry.farm_id == f.id }}>{{ f.owner.username }} · {{ f.farm_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="row g-2">
+        <div class="col-4"><label class="form-label small">Temp</label><input type="number" step="0.1" name="temperature" class="form-control form-control-sm" value="{{ entry.temperature if entry.temperature is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">Humidity</label><input type="number" step="0.1" name="humidity" class="form-control form-control-sm" value="{{ entry.humidity if entry.humidity is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">Rain</label><input type="number" step="0.1" name="rainfall" class="form-control form-control-sm" value="{{ entry.rainfall if entry.rainfall is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">Moisture</label><input type="number" step="0.1" name="soil_moisture" class="form-control form-control-sm" value="{{ entry.soil_moisture if entry.soil_moisture is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">pH</label><input type="number" step="0.01" name="soil_ph" class="form-control form-control-sm" value="{{ entry.soil_ph if entry.soil_ph is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">N</label><input type="number" step="0.1" name="nitrogen" class="form-control form-control-sm" value="{{ entry.nitrogen if entry.nitrogen is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">P</label><input type="number" step="0.1" name="phosphorus" class="form-control form-control-sm" value="{{ entry.phosphorus if entry.phosphorus is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">K</label><input type="number" step="0.1" name="potassium" class="form-control form-control-sm" value="{{ entry.potassium if entry.potassium is not none else '' }}"></div>
+      </div>
+      <div class="mb-2 mt-2"><label class="form-label">Season</label><input name="crop_season" class="form-control form-control-sm" value="{{ entry.crop_season or '' }}"></div>
+      <div class="mb-2"><label class="form-label">Crop</label><input name="crop_name" class="form-control form-control-sm" value="{{ entry.crop_name or '' }}"></div>
+      <div class="mb-2"><label class="form-label">Prev. yield</label><input type="number" step="0.1" name="previous_yield" class="form-control form-control-sm" value="{{ entry.previous_yield if entry.previous_yield is not none else '' }}"></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_final" value="1" id="fin" {{ 'checked' if entry.is_final }}><label class="form-check-label" for="fin">Final</label></div>
+      <button type="submit" class="btn btn-dark btn-sm">Save</button>
+      <a href="{{ url_for('admin.monitoring_list') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

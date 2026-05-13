@@ -1,0 +1,221 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Analytics — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}System analytics{% endblock %}
+{% block admin_subtitle %}Operational overview: prediction mix, volume trends, and registered ML artifacts.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Analytics</li>{% endblock %}
+{% block admin_body %}
+
+<div class="row g-3 g-lg-4 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="admin-stat-tile admin-stat-tile--accent">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="label">Registered farmers</div>
+          <div class="value">{{ user_count }}</div>
+        </div>
+        <span class="admin-stat-icon"><i class="bi bi-people"></i></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="admin-stat-tile">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="label">Total predictions</div>
+          <div class="value">{{ pred_count }}</div>
+        </div>
+        <span class="admin-stat-icon text-primary"><i class="bi bi-graph-up-arrow"></i></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="admin-stat-tile">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="label">This month</div>
+          <div class="value">{{ this_month_preds }}</div>
+        </div>
+        <span class="admin-stat-icon text-success"><i class="bi bi-calendar3"></i></span>
+      </div>
+      <div class="small text-muted mt-2 mb-0">Period {{ this_month_key }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="admin-stat-tile">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="label">Trained models</div>
+          <div class="value">{{ model_count }}</div>
+        </div>
+        <span class="admin-stat-icon text-secondary"><i class="bi bi-cpu"></i></span>
+      </div>
+      <a href="{{ url_for('admin.models') }}" class="small fw-semibold text-decoration-none mt-2 d-inline-block">Manage models →</a>
+    </div>
+  </div>
+</div>
+
+{% if type_counts %}
+<div class="admin-panel mb-4">
+  <div class="admin-panel-header py-3">
+    <h2 class="admin-panel-title mb-0">Prediction types</h2>
+    <p class="admin-panel-desc mb-0">Volume by pipeline (crop, soil, yield, risk).</p>
+  </div>
+  <div class="admin-panel-body pt-0">
+    <div class="d-flex flex-wrap gap-2">
+      {% for tname, tcnt in type_counts %}
+      <span class="badge rounded-pill admin-type-pill px-3 py-2">{{ tname }} <strong class="ms-1">{{ tcnt }}</strong></span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="admin-panel h-100">
+      <div class="admin-panel-header">
+        <div>
+          <h2 class="admin-panel-title mb-0">Top result labels</h2>
+          <p class="admin-panel-desc mb-0">Distribution of stored <code>result_label</code> values (crops, bands, or numeric text).</p>
+        </div>
+      </div>
+      <div class="admin-panel-body">
+        {% if crop_chart_values and crop_chart_values|sum > 0 %}
+        <div class="admin-chart-wrap" style="max-height:320px">
+          <canvas id="chartLabels" aria-label="Result labels chart"></canvas>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0 py-4 text-center">No labeled predictions yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="admin-panel h-100">
+      <div class="admin-panel-header">
+        <div>
+          <h2 class="admin-panel-title mb-0">Monthly volume</h2>
+          <p class="admin-panel-desc mb-0">Count of prediction records per month (last 12 months with data).</p>
+        </div>
+      </div>
+      <div class="admin-panel-body">
+        {% if monthly_values and monthly_values|sum > 0 %}
+        <div class="admin-chart-wrap" style="max-height:320px">
+          <canvas id="chartMonthly" aria-label="Monthly volume chart"></canvas>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0 py-4 text-center">No time-series data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+      <h2 class="admin-panel-title mb-0">Trained models</h2>
+      <p class="admin-panel-desc mb-0">Recent training runs (newest first). Metric is accuracy for classifiers, R² for regressors.</p>
+    </div>
+    <a href="{{ url_for('admin.models') }}" class="btn btn-dark btn-sm">Open ML models</a>
+  </div>
+  <div class="admin-panel-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Name</th>
+            <th>Target</th>
+            <th>Algorithm</th>
+            <th>Metric</th>
+            <th>Defaults</th>
+            <th class="pe-4 text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in models %}
+          <tr>
+            <td class="ps-4 fw-medium">{{ m.name }}</td>
+            <td><code class="small">{{ m.target_column or '—' }}</code></td>
+            <td><span class="badge bg-light text-dark border fw-normal">{{ m.algorithm }}</span></td>
+            <td class="font-monospace">{{ (m.accuracy or 0)|round(4) }}</td>
+            <td>
+              {% if m.is_default_crop %}<span class="badge text-bg-primary">crop</span>{% endif %}
+              {% if m.is_default_yield %}<span class="badge text-bg-info text-dark">yield</span>{% endif %}
+              {% if m.is_default_risk %}<span class="badge text-bg-warning text-dark">risk</span>{% endif %}
+              {% if not m.is_default_crop and not m.is_default_yield and not m.is_default_risk %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td class="pe-4 text-end">
+              <a href="{{ url_for('admin.model_metrics', mid=m.id) }}" class="btn btn-sm btn-outline-secondary">Metrics</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-muted text-center py-5">No models trained yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script>
+(function () {
+  var lbl = {{ crop_chart_labels|tojson }};
+  var val = {{ crop_chart_values|tojson }};
+  var ml = {{ monthly_labels|tojson }};
+  var mv = {{ monthly_values|tojson }};
+  var green = 'rgba(25, 135, 84, 0.85)';
+  var greenSoft = 'rgba(25, 135, 84, 0.15)';
+
+  if (lbl && lbl.length && val && val.length) {
+    var ctx = document.getElementById('chartLabels');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: lbl,
+          datasets: [{ data: val, backgroundColor: [
+            '#198754', '#0d6efd', '#6610f2', '#fd7e14', '#d63384', '#20c997', '#6c757d',
+            '#0dcaf0', '#ffc107', '#e35d6a', '#6f42c1', '#adb5bd', '#495057'
+          ].slice(0, lbl.length), borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } }
+        }
+      });
+    }
+  }
+  if (ml && ml.length && mv && mv.length) {
+    var ctx2 = document.getElementById('chartMonthly');
+    if (ctx2) {
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ml,
+          datasets: [{
+            label: 'Predictions',
+            data: mv,
+            backgroundColor: greenSoft,
+            borderColor: green,
+            borderWidth: 2,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  }
+})();
+</script>
+{% endblock %}

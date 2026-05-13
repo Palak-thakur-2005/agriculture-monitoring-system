@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}ML models — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Trained models{% endblock %}
+{% block admin_subtitle %}Train from the active dataset, compare metrics, set which artifact is default for crop / yield / risk in user flows, or delete stale files on disk.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">ML models</li>{% endblock %}
+{% block admin_body %}
+<div class="admin-panel mb-4">
+  <div class="admin-panel-body">
+    <form method="post" action="{{ url_for('admin.models_train') }}" class="d-flex flex-wrap align-items-center gap-2">
+      <input type="hidden" name="algorithm" value="RandomForest">
+      <button type="submit" class="btn btn-dark" onclick="return confirm('Train all supported heads?');">Train crop, yield &amp; risk</button>
+      <span class="small text-muted">Uses active CSV from Datasets.</span>
+    </form>
+  </div>
+</div>
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <div class="admin-table-wrap border-0 rounded-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead><tr><th>ID</th><th>Name</th><th>Target</th><th>Metric</th><th>Defaults</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for m in models %}
+            <tr>
+              <td>{{ m.id }}</td>
+              <td>{{ m.name }}<br><span class="small text-muted">{{ m.algorithm }}</span></td>
+              <td><code>{{ m.target_column }}</code></td>
+              <td>{{ (m.accuracy or 0)|round(4) }}</td>
+              <td class="small">
+                {% if m.is_default_crop %}<span class="badge bg-primary">crop</span>{% endif %}
+                {% if m.is_default_yield %}<span class="badge bg-info text-dark">yield</span>{% endif %}
+                {% if m.is_default_risk %}<span class="badge bg-warning text-dark">risk</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('admin.model_metrics', mid=m.id) }}" class="btn btn-sm btn-outline-secondary">Metrics</a>
+                <div class="d-inline-flex flex-wrap gap-1 align-middle justify-content-end">
+                  <form class="d-inline" method="post" action="{{ url_for('admin.model_set_default', mid=m.id) }}"><input type="hidden" name="kind" value="crop"><button class="btn btn-sm btn-outline-primary" type="submit" title="Default crop">Crop</button></form>
+                  <form class="d-inline" method="post" action="{{ url_for('admin.model_set_default', mid=m.id) }}"><input type="hidden" name="kind" value="yield"><button class="btn btn-sm btn-outline-primary" type="submit" title="Default yield">Yield</button></form>
+                  <form class="d-inline" method="post" action="{{ url_for('admin.model_set_default', mid=m.id) }}"><input type="hidden" name="kind" value="risk"><button class="btn btn-sm btn-outline-primary" type="submit" title="Default risk">Risk</button></form>
+                </div>
+                <form class="d-inline" method="post" action="{{ url_for('admin.model_delete', mid=m.id) }}" onsubmit="return confirm('Delete model file?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No models.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="small text-muted mt-2">C / Y / R buttons assign default flags for user-facing prediction pages.</p>
+{% endblock %}

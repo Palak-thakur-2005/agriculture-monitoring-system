@@ -1,0 +1,98 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin dashboard — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Operations dashboard{% endblock %}
+{% block admin_subtitle %}Live counts across users, land registrations, observations, ML outputs, and support tickets. Use the sidebar for full CRUD on each entity.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Dashboard</li>{% endblock %}
+{% block admin_body %}
+<div class="row g-3 g-lg-4 mb-4">
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">End users</div>
+      <div class="value">{{ total_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">Farms</div>
+      <div class="value">{{ total_farms }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">Monitoring rows</div>
+      <div class="value">{{ total_monitoring }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">Predictions</div>
+      <div class="value">{{ total_predictions }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">Active datasets</div>
+      <div class="value">{{ total_datasets }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2 col-md-4">
+    <div class="admin-stat-tile">
+      <div class="label">Feedback</div>
+      <div class="value">{{ total_feedback }}</div>
+    </div>
+  </div>
+</div>
+<div class="row g-2 mb-3">
+  <div class="col-auto"><span class="badge bg-secondary rounded-pill">Active notices: {{ active_notices }}</span></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="admin-panel">
+      <div class="admin-panel-header">
+        <h2 class="admin-panel-title mb-0">Recent predictions (system)</h2>
+        <a href="{{ url_for('admin.predictions') }}" class="btn btn-sm btn-outline-dark rounded-pill">View all</a>
+      </div>
+      <div class="admin-panel-body p-0">
+        <div class="admin-table-wrap border-0 rounded-0">
+          <table class="table table-hover table-sm mb-0">
+            <thead><tr><th>When</th><th>User</th><th>Type</th><th>Result</th></tr></thead>
+            <tbody>
+              {% for p in recent_preds %}
+              <tr>
+                <td class="small text-nowrap">{{ p.created_at.strftime('%m-%d %H:%M') if p.created_at else '' }}</td>
+                <td>{{ p.user.username }}</td>
+                <td><span class="badge bg-light text-dark border">{{ p.prediction_type }}</span></td>
+                <td><a href="{{ url_for('admin.prediction_detail', pid=p.id) }}">{{ p.result_label }}</a></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted text-center py-4">No predictions yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="admin-panel">
+      <div class="admin-panel-header">
+        <h2 class="admin-panel-title mb-0">Recent feedback</h2>
+        <a href="{{ url_for('admin.feedback_list') }}" class="btn btn-sm btn-outline-dark rounded-pill">Queue</a>
+      </div>
+      <div class="admin-panel-body">
+        <ul class="list-unstyled mb-0 small">
+          {% for f in recent_fb %}
+          <li class="mb-3 pb-3 border-bottom">
+            <strong>{{ f.user.username }}</strong> <span class="badge bg-light text-dark">{{ f.status }}</span><br>
+            {{ f.message[:140] }}{% if f.message|length > 140 %}…{% endif %}
+            <div class="mt-1"><a href="{{ url_for('admin.feedback_edit', fid=f.id) }}">Manage</a></div>
+          </li>
+          {% else %}
+          <li class="text-muted">No feedback.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Prediction #{{ pred.id }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Prediction detail{% endblock %}
+{% block admin_subtitle %}Review inputs, correct labels for audit, or remove the record.{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.predictions') }}">Predictions</a></li>
+<li class="breadcrumb-item active" aria-current="page">#{{ pred.id }}</li>
+{% endblock %}
+{% block admin_body %}
+
+<div class="admin-detail-hero card border-0 shadow-sm mb-4">
+  <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3 min-w-0">
+      <span class="admin-detail-id text-muted small font-monospace">#{{ pred.id }}</span>
+      {% set pt = pred.prediction_type or 'unknown' %}
+      <span class="badge rounded-pill admin-badge-type admin-badge-type--{{ pt }}">{{ pt }}</span>
+      <div class="min-w-0">
+        <div class="small text-uppercase text-muted fw-semibold" style="letter-spacing:.04em">User</div>
+        <a href="{{ url_for('admin.user_detail', uid=pred.user_id) }}" class="fw-semibold text-decoration-none">{{ pred.user.username }}</a>
+        <span class="text-muted small ms-1">({{ pred.user.full_name }})</span>
+      </div>
+    </div>
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 gap-sm-3 ms-lg-auto flex-shrink-0">
+      <div class="text-sm-end">
+        <div class="small text-muted">Recorded</div>
+        <div class="fw-semibold text-body text-nowrap">{{ pred.created_at.strftime('%Y-%m-%d %H:%M:%S') if pred.created_at else '—' }}</div>
+      </div>
+      <a href="{{ url_for('admin.predictions') }}" class="btn btn-outline-secondary btn-sm align-self-sm-center text-nowrap"><i class="bi bi-arrow-left me-1"></i> Back to list</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="admin-panel h-100">
+      <div class="admin-panel-header">
+        <div>
+          <h2 class="admin-panel-title mb-0">Admin corrections</h2>
+          <p class="admin-panel-desc mb-0">Override the displayed result or notes. Use for data quality or support tickets.</p>
+        </div>
+      </div>
+      <div class="admin-panel-body">
+        <form method="post" action="{{ url_for('admin.prediction_update', pid=pred.id) }}" class="admin-form-tight">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="result_label">Result label</label>
+            <input id="result_label" name="result_label" class="form-control" value="{{ pred.result_label or '' }}" placeholder="e.g. rice, Moderate, 3200 kg/ha">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold" for="result_detail">Detail / notes</label>
+            <textarea id="result_detail" name="result_detail" class="form-control" rows="4" placeholder="Internal notes, correction reason…">{{ pred.result_detail or '' }}</textarea>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-dark px-4">
+              <i class="bi bi-check2-circle me-1"></i> Save corrections
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#deletePredModal">
+              <i class="bi bi-trash3 me-1"></i> Delete…
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-panel mt-4 admin-panel-context">
+      <div class="admin-panel-header admin-panel-header--simple py-3">
+        <h2 class="admin-panel-title mb-0 small text-uppercase text-muted" style="letter-spacing:.06em">Context</h2>
+      </div>
+      <div class="admin-panel-body pt-0">
+        <dl class="row admin-dl mb-0">
+          <dt class="col-sm-4">Farm</dt>
+          <dd class="col-sm-8 mb-3">{{ pred.farm.farm_name if pred.farm else '—' }}</dd>
+          <dt class="col-sm-4">User ID</dt>
+          <dd class="col-sm-8 mb-3"><code>{{ pred.user_id }}</code></dd>
+          <dt class="col-sm-4">Farm ID</dt>
+          <dd class="col-sm-8 mb-0"><code>{{ pred.farm_id or '—' }}</code></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="admin-panel mb-4">
+      <div class="admin-panel-header d-flex flex-wrap align-items-start justify-content-between gap-2">
+        <div>
+          <h2 class="admin-panel-title mb-0">Input parameters</h2>
+          <p class="admin-panel-desc mb-0">Values submitted for this run (same schema as user forms / API payload).</p>
+        </div>
+      </div>
+      <div class="admin-panel-body">
+        {% if input_dict %}
+        <div class="admin-kv-grid mb-4">
+          {% for k, v in input_dict.items() %}
+          <div class="admin-kv-item">
+            <span class="admin-kv-key">{{ k }}</span>
+            <span class="admin-kv-val font-monospace">{{ v }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <span class="small fw-semibold text-muted text-uppercase" style="letter-spacing:.04em">Raw JSON</span>
+          {% if inputs_pretty %}
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="copyJsonBtn">
+            <i class="bi bi-clipboard me-1"></i> Copy
+          </button>
+          {% endif %}
+        </div>
+        {% if inputs_pretty %}
+        <pre class="code-block-admin small mb-0" id="jsonPayload">{{ inputs_pretty }}</pre>
+        {% else %}
+        <p class="text-muted mb-0">No input payload stored for this record.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deletePredModal" tabindex="-1" aria-labelledby="deletePredModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title fs-5 fw-bold" id="deletePredModalLabel">Delete prediction?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-muted">
+        This removes prediction <strong>#{{ pred.id }}</strong> from history. User-facing analytics will no longer include it. This cannot be undone.
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{{ url_for('admin.prediction_delete', pid=pred.id) }}" class="d-inline">
+          <button type="submit" class="btn btn-danger">Delete record</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('copyJsonBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var t = document.getElementById('jsonPayload');
+    var text = t ? t.textContent : (btn.getAttribute('data-copy') || '');
+    navigator.clipboard.writeText(text).then(function () {
+      var old = btn.innerHTML;
+      btn.innerHTML = '<i class="bi bi-check2"></i> Copied';
+      setTimeout(function () { btn.innerHTML = old; }, 1600);
+    });
+  });
+})();
+</script>
+{% endblock %}

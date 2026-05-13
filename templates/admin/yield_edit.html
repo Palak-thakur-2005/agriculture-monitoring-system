@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit yield #{{ rec.id }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit yield record{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.yield_records') }}">Yield</a></li>
+<li class="breadcrumb-item active" aria-current="page">#{{ rec.id }}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:640px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">User</label><select name="user_id" class="form-select">{% for u in users_list %}<option value="{{ u.id }}" {{ 'selected' if u.id == rec.user_id }}>{{ u.username }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Farm</label><select name="farm_id" class="form-select"><option value="">—</option>{% for f in farms_all %}<option value="{{ f.id }}" {{ 'selected' if rec.farm_id == f.id }}>{{ f.owner.username }} · {{ f.farm_name }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Estimated yield (kg/ha)</label><input type="number" step="0.1" name="estimated_yield_kg_ha" class="form-control" value="{{ rec.estimated_yield_kg_ha if rec.estimated_yield_kg_ha is not none else '' }}"></div>
+      <div class="mb-3"><label class="form-label">input_json</label><textarea name="input_json" class="form-control font-monospace small" rows="8">{{ rec.input_json or '{}' }}</textarea></div>
+      <button type="submit" class="btn btn-dark btn-sm">Save</button>
+      <a href="{{ url_for('admin.yield_records') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Monitoring — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Crop monitoring records{% endblock %}
+{% block admin_subtitle %}System-wide CRUD on structured field readings. Filter by owner or crop; edit any row or delete erroneous submissions.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Monitoring</li>{% endblock %}
+{% block admin_body %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><input class="form-control form-control-sm" name="user" value="{{ ufilter }}" placeholder="Username contains"></div>
+  <div class="col-auto"><input class="form-control form-control-sm" name="crop" value="{{ crop }}" placeholder="Crop contains"></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>ID</th><th>When</th><th>User</th><th>Farm</th><th>Crop</th><th>NPK</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td class="small">{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '' }}</td>
+            <td>{{ r.user.username }}</td>
+            <td class="small">{{ r.farm.farm_name if r.farm else '—' }}</td>
+            <td>{{ r.crop_name or '—' }}</td>
+            <td class="small text-muted">{% if r.nitrogen is not none %}{{ r.nitrogen|round|int }}-{{ r.phosphorus|round|int }}-{{ r.potassium|round|int }}{% else %}—{% endif %}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('admin.monitoring_edit', eid=r.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.monitoring_delete', eid=r.id) }}" onsubmit="return confirm('Delete?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-3">No records.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit risk #{{ rec.id }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit risk record{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.risk_records') }}">Risk</a></li>
+<li class="breadcrumb-item active" aria-current="page">#{{ rec.id }}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:640px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">User</label><select name="user_id" class="form-select">{% for u in users_list %}<option value="{{ u.id }}" {{ 'selected' if u.id == rec.user_id }}>{{ u.username }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Farm</label><select name="farm_id" class="form-select"><option value="">—</option>{% for f in farms_all %}<option value="{{ f.id }}" {{ 'selected' if rec.farm_id == f.id }}>{{ f.owner.username }} · {{ f.farm_name }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Risk category</label><input name="risk_category" class="form-control" value="{{ rec.risk_category or '' }}"></div>
+      <div class="mb-2"><label class="form-label">Status label</label><input name="status_label" class="form-control" value="{{ rec.status_label or '' }}"></div>
+      <div class="mb-3"><label class="form-label">input_json</label><textarea name="input_json" class="form-control font-monospace small" rows="8">{{ rec.input_json or '{}' }}</textarea></div>
+      <button type="submit" class="btn btn-dark btn-sm">Save</button>
+      <a href="{{ url_for('admin.risk_records') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

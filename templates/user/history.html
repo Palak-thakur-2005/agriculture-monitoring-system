@@ -1,0 +1,80 @@
+{% extends "user/base_user.html" %}
+{% block title %}Prediction history — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Prediction history{% endblock %}
+{% block user_subtitle %}Immutable-style log of ML outputs and soil rule results: inputs are serialized as JSON server-side for traceability. Use filters to prepare audits or exports.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Prediction history</li>
+{% endblock %}
+{% block user_body %}
+<div class="user-panel mb-4">
+  <div class="user-panel-header flex-wrap">
+    <div>
+      <h2 class="user-panel-title mb-1">Filters &amp; export</h2>
+      <p class="user-panel-desc mb-0">PDF export summarizes your latest prediction row; CSV includes the visible result set columns.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ url_for('user.reports_download', format='csv') }}"><i class="bi bi-download me-1"></i>CSV</a>
+      <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ url_for('user.reports_download', format='pdf') }}"><i class="bi bi-file-pdf me-1"></i>PDF (latest)</a>
+    </div>
+  </div>
+  <div class="user-panel-body">
+    <form class="row g-2 align-items-end flex-wrap" method="get">
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">Prediction type</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">All types</option>
+          <option value="crop" {{ 'selected' if request.args.get('type')=='crop' }}>crop</option>
+          <option value="soil" {{ 'selected' if request.args.get('type')=='soil' }}>soil</option>
+          <option value="yield" {{ 'selected' if request.args.get('type')=='yield' }}>yield</option>
+          <option value="risk" {{ 'selected' if request.args.get('type')=='risk' }}>risk</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">Farm name contains</label>
+        <input class="form-control form-control-sm" name="farm" value="{{ request.args.get('farm','') }}">
+      </div>
+      <div class="col-6 col-md-auto">
+        <label class="form-label small mb-1">Sort</label>
+        <select name="sort" class="form-select form-select-sm">
+          <option value="desc" {{ 'selected' if request.args.get('sort','desc')=='desc' }}>Newest first</option>
+          <option value="asc" {{ 'selected' if request.args.get('sort')=='asc' }}>Oldest first</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-auto">
+        <button class="btn btn-agri btn-sm px-3" type="submit">Apply</button>
+        <a href="{{ url_for('user.prediction_history') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+      </div>
+    </form>
+    <p class="small text-muted mb-0 mt-2">Up to 300 rows. For raw inputs open a row’s detail by asking your administrator for database export if needed.</p>
+  </div>
+</div>
+
+<div class="user-panel">
+  <div class="user-panel-header">
+    <h2 class="user-panel-title mb-0">Entries ({{ rows|length }})</h2>
+  </div>
+  <div class="user-panel-body p-0">
+    <div class="user-table-wrap border-0 rounded-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle small">
+          <thead><tr><th>Timestamp (UTC stored)</th><th>Type</th><th>Primary result</th><th>Detail</th><th>Farm</th></tr></thead>
+          <tbody>
+            {% for p in rows %}
+            <tr>
+              <td class="text-nowrap">{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '—' }}</td>
+              <td><span class="badge rounded-pill bg-light text-dark border">{{ p.prediction_type }}</span></td>
+              <td class="fw-semibold">{{ p.result_label or '—' }}</td>
+              <td class="text-muted">{{ (p.result_detail or '')[:80] }}{% if p.result_detail and p.result_detail|length > 80 %}…{% endif %}</td>
+              <td>{{ p.farm.farm_name if p.farm else '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-5">No predictions for this filter.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

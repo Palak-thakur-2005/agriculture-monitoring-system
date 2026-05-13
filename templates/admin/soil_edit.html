@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit soil #{{ rec.id }} — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit soil record{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.soil_records') }}">Soil</a></li>
+<li class="breadcrumb-item active" aria-current="page">#{{ rec.id }}</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:560px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">User</label><select name="user_id" class="form-select">{% for u in users_list %}<option value="{{ u.id }}" {{ 'selected' if u.id == rec.user_id }}>{{ u.username }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Farm</label><select name="farm_id" class="form-select"><option value="">—</option>{% for f in farms_all %}<option value="{{ f.id }}" {{ 'selected' if rec.farm_id == f.id }}>{{ f.owner.username }} · {{ f.farm_name }}</option>{% endfor %}</select></div>
+      <div class="row g-2">
+        <div class="col-4"><label class="form-label small">N</label><input type="number" step="0.1" name="nitrogen" class="form-control form-control-sm" value="{{ rec.nitrogen if rec.nitrogen is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">P</label><input type="number" step="0.1" name="phosphorus" class="form-control form-control-sm" value="{{ rec.phosphorus if rec.phosphorus is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">K</label><input type="number" step="0.1" name="potassium" class="form-control form-control-sm" value="{{ rec.potassium if rec.potassium is not none else '' }}"></div>
+        <div class="col-6"><label class="form-label small">pH</label><input type="number" step="0.01" name="soil_ph" class="form-control form-control-sm" value="{{ rec.soil_ph if rec.soil_ph is not none else '' }}"></div>
+        <div class="col-6"><label class="form-label small">Moisture</label><input type="number" step="0.1" name="soil_moisture" class="form-control form-control-sm" value="{{ rec.soil_moisture if rec.soil_moisture is not none else '' }}"></div>
+      </div>
+      <div class="mb-2 mt-2"><label class="form-label">Condition label</label><input name="condition_label" class="form-control form-control-sm" value="{{ rec.condition_label or '' }}"></div>
+      <div class="mb-3"><label class="form-label">Notes</label><textarea name="notes" class="form-control form-control-sm" rows="2">{{ rec.notes or '' }}</textarea></div>
+      <button type="submit" class="btn btn-dark btn-sm">Save</button>
+      <a href="{{ url_for('admin.soil_records') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Datasets — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Dataset library{% endblock %}
+{% block admin_subtitle %}Upload CSV, inspect schema, mark the training-active file, or archive/restore versions. Only one active training selection at a time among visible (non-archived) rows.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Datasets</li>{% endblock %}
+{% block admin_body %}
+<div class="admin-panel mb-4">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Upload new CSV</h2></div>
+  <div class="admin-panel-body">
+    <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+      <div class="col-md-6"><input type="file" name="file" class="form-control" accept=".csv" required></div>
+      <div class="col-auto"><button type="submit" class="btn btn-dark">Upload</button></div>
+    </form>
+  </div>
+</div>
+<div class="admin-panel mb-4">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Active catalog</h2></div>
+  <div class="admin-panel-body p-0">
+    <div class="admin-table-wrap border-0 rounded-0">
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>ID</th><th>File</th><th>Rows</th><th>Cols</th><th>Uploaded</th><th>Training</th><th></th></tr></thead>
+        <tbody>
+          {% for d in datasets %}
+          <tr>
+            <td>{{ d.id }}</td>
+            <td><a href="{{ url_for('admin.dataset_detail', did=d.id) }}">{{ d.original_filename }}</a></td>
+            <td>{{ d.records_count }}</td>
+            <td>{{ d.columns_count }}</td>
+            <td class="small">{{ d.upload_date.strftime('%Y-%m-%d %H:%M') if d.upload_date else '' }}</td>
+            <td>{% if d.is_training_selected %}<span class="badge bg-success">Active</span>{% else %}—{% endif %}</td>
+            <td class="text-end text-nowrap">
+              <form class="d-inline" method="post" action="{{ url_for('admin.dataset_select', did=d.id) }}"><button class="btn btn-sm btn-success" type="submit">Set active</button></form>
+              <form class="d-inline" method="post" action="{{ url_for('admin.dataset_delete', did=d.id) }}" onsubmit="return confirm('Archive this dataset?');"><button class="btn btn-sm btn-outline-warning" type="submit">Archive</button></form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-muted text-center py-3">No active datasets.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% if archived %}
+<div class="admin-panel">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Archived</h2><p class="admin-panel-desc mb-0">Restore to bring back into the active catalog.</p></div>
+  <div class="admin-panel-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>ID</th><th>File</th><th>Rows</th><th></th></tr></thead>
+      <tbody>
+        {% for d in archived %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td><a href="{{ url_for('admin.dataset_detail', did=d.id) }}">{{ d.original_filename }}</a></td>
+          <td>{{ d.records_count }}</td>
+          <td class="text-end">
+            <form class="d-inline" method="post" action="{{ url_for('admin.dataset_restore', did=d.id) }}"><button class="btn btn-sm btn-outline-primary" type="submit">Restore</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

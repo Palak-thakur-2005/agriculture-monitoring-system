@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Feedback — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Feedback queue{% endblock %}
+{% block admin_subtitle %}Read, fully edit, resolve, reopen, or delete tickets. Use edit for subject/body corrections.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Feedback</li>{% endblock %}
+{% block admin_body %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All statuses</option>
+      <option value="pending" {{ 'selected' if status=='pending' }}>pending</option>
+      <option value="resolved" {{ 'selected' if status=='resolved' }}>resolved</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+{% for i in items %}
+<div class="admin-panel mb-3">
+  <div class="admin-panel-header">
+    <div>
+      <strong>{{ i.user.username }}</strong>
+      <span class="badge bg-secondary ms-1">{{ i.status }}</span>
+      <div class="small text-muted">{{ i.created_at.strftime('%Y-%m-%d %H:%M') if i.created_at else '' }}</div>
+    </div>
+    <a href="{{ url_for('admin.feedback_edit', fid=i.id) }}" class="btn btn-sm btn-outline-primary">Full edit</a>
+  </div>
+  <div class="admin-panel-body">
+    <p class="mb-2"><strong>{{ i.subject or 'General' }}</strong></p>
+    <p class="mb-3">{{ i.message }}</p>
+    <form method="post" action="{{ url_for('admin.feedback_resolve', fid=i.id) }}" class="row g-2 align-items-end mb-2">
+      <div class="col-md-8"><textarea name="response" class="form-control form-control-sm" rows="2" placeholder="Reply to user">{{ i.admin_response or '' }}</textarea></div>
+      <div class="col-md-4"><button class="btn btn-sm btn-success" type="submit">Mark resolved</button></div>
+    </form>
+    {% if i.status == 'resolved' %}
+    <form method="post" action="{{ url_for('admin.feedback_reopen', fid=i.id) }}"><button class="btn btn-sm btn-outline-warning" type="submit">Reopen as pending</button></form>
+    {% endif %}
+    <form class="mt-2" method="post" action="{{ url_for('admin.feedback_delete', fid=i.id) }}" onsubmit="return confirm('Delete ticket?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No feedback for this filter.</p>
+{% endfor %}
+{% endblock %}

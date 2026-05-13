@@ -1,0 +1,43 @@
+<div class="admin-sidebar-brand">
+  <span class="admin-sidebar-logo"><i class="bi bi-shield-lock-fill"></i></span>
+  <div>
+    <div class="admin-sidebar-title">Control center</div>
+    <div class="admin-sidebar-tagline">Governance &amp; operations</div>
+  </div>
+</div>
+
+<div class="admin-sidebar-section-label">Overview</div>
+<a href="{{ url_for('admin.dashboard') }}" class="admin-side-link {% if ep == 'admin.dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+<a href="{{ url_for('admin.analytics') }}" class="admin-side-link {% if ep == 'admin.analytics' %}active{% endif %}"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+<a href="{{ url_for('admin.reports_page') }}" class="admin-side-link {% if ep == 'admin.reports_page' %}active{% endif %}"><i class="bi bi-file-earmark-arrow-down"></i><span>Reports &amp; export</span></a>
+
+<div class="admin-sidebar-section-label">People &amp; land</div>
+<a href="{{ url_for('admin.users') }}" class="admin-side-link {% if ep in ('admin.users', 'admin.user_create', 'admin.user_edit', 'admin.user_detail') %}active{% endif %}"><i class="bi bi-people"></i><span>Users</span></a>
+<a href="{{ url_for('admin.farms') }}" class="admin-side-link {% if ep in ('admin.farms', 'admin.farm_create', 'admin.farm_edit') %}active{% endif %}"><i class="bi bi-geo-alt"></i><span>Farms</span></a>
+
+<div class="admin-sidebar-section-label">Data &amp; ML</div>
+<a href="{{ url_for('admin.datasets') }}" class="admin-side-link {% if ep in ('admin.datasets', 'admin.dataset_detail') %}active{% endif %}"><i class="bi bi-database"></i><span>Datasets</span></a>
+<a href="{{ url_for('admin.preprocess') }}" class="admin-side-link {% if ep == 'admin.preprocess' %}active{% endif %}"><i class="bi bi-funnel"></i><span>Data cleaning</span></a>
+<a href="{{ url_for('admin.models') }}" class="admin-side-link {% if ep in ('admin.models', 'admin.model_metrics') %}active{% endif %}"><i class="bi bi-cpu"></i><span>ML models</span></a>
+
+<div class="admin-sidebar-section-label">Field records</div>
+<a href="{{ url_for('admin.monitoring_list') }}" class="admin-side-link {% if ep in ('admin.monitoring_list', 'admin.monitoring_edit') %}active{% endif %}"><i class="bi bi-clipboard-data"></i><span>Monitoring</span></a>
+<a href="{{ url_for('admin.soil_records') }}" class="admin-side-link {% if ep in ('admin.soil_records', 'admin.soil_edit') %}active{% endif %}"><i class="bi bi-droplet-half"></i><span>Soil records</span></a>
+<a href="{{ url_for('admin.yield_records') }}" class="admin-side-link {% if ep in ('admin.yield_records', 'admin.yield_edit') %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i><span>Yield records</span></a>
+<a href="{{ url_for('admin.risk_records') }}" class="admin-side-link {% if ep in ('admin.risk_records', 'admin.risk_edit') %}active{% endif %}"><i class="bi bi-shield-exclamation"></i><span>Risk records</span></a>
+
+<div class="admin-sidebar-section-label">Predictions &amp; rules</div>
+<a href="{{ url_for('admin.predictions') }}" class="admin-side-link {% if ep in ('admin.predictions', 'admin.prediction_detail') %}active{% endif %}"><i class="bi bi-lightning"></i><span>Predictions</span></a>
+<a href="{{ url_for('admin.parameters') }}" class="admin-side-link {% if ep in ('admin.parameters', 'admin.parameter_edit') %}active{% endif %}"><i class="bi bi-sliders"></i><span>Parameter ranges</span></a>
+
+<div class="admin-sidebar-section-label">Engagement</div>
+<a href="{{ url_for('admin.feedback_list') }}" class="admin-side-link {% if ep in ('admin.feedback_list', 'admin.feedback_edit') %}active{% endif %}"><i class="bi bi-chat-left-text"></i><span>Feedback</span></a>
+<a href="{{ url_for('admin.notifications') }}" class="admin-side-link {% if ep in ('admin.notifications', 'admin.notification_edit') %}active{% endif %}"><i class="bi bi-megaphone"></i><span>Notices</span></a>
+
+<div class="admin-sidebar-section-label">System</div>
+<a href="{{ url_for('admin.backup') }}" class="admin-side-link {% if ep == 'admin.backup' %}active{% endif %}"><i class="bi bi-archive"></i><span>Backup &amp; restore</span></a>
+
+<div class="admin-sidebar-footer mt-auto pt-3">
+  <a href="{{ url_for('main.landing') }}" class="admin-side-link subtle"><i class="bi bi-house"></i><span>Public site</span></a>
+  <a href="{{ url_for('auth.logout') }}" class="admin-side-link subtle"><i class="bi bi-box-arrow-right"></i><span>Sign out</span></a>
+</div>

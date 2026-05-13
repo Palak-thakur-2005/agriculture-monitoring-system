@@ -1,0 +1,55 @@
+{% extends "user/base_user.html" %}
+{% block title %}Edit farm — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Edit farm{% endblock %}
+{% block user_subtitle %}Update cadastral and agronomic reference data for <strong>{{ farm.farm_name }}</strong>.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('user.farms') }}">Farms</a></li>
+<li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+{% block user_body %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <h2 class="user-panel-title mb-0">Farm details</h2>
+        <a href="{{ url_for('user.farms') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Back to list</a>
+      </div>
+      <div class="user-panel-body">
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Farm name</label>
+              <input name="farm_name" class="form-control" value="{{ farm.farm_name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Location</label>
+              <input name="location_name" class="form-control" value="{{ farm.location_name or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Total area (ha)</label>
+              <input type="number" step="0.01" name="total_area_ha" class="form-control" value="{{ farm.total_area_ha if farm.total_area_ha is not none else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Soil type</label>
+              <input name="soil_type" class="form-control" value="{{ farm.soil_type or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Irrigation type</label>
+              <input name="irrigation_type" class="form-control" value="{{ farm.irrigation_type or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Main crop</label>
+              <input name="main_crop" class="form-control" value="{{ farm.main_crop or '' }}">
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-agri px-4">Save updates</button>
+            <a href="{{ url_for('user.farms') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

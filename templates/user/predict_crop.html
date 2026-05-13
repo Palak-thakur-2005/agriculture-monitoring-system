@@ -1,0 +1,101 @@
+{% extends "user/base_user.html" %}
+{% block title %}Crop recommendation — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Crop recommendation{% endblock %}
+{% block user_subtitle %}Enter the same seven features used in training (macronutrients, weather, pH). The classifier returns the most likely crop label and stores the run in your prediction history.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Crop recommendation</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Prediction inputs</h2>
+          <p class="user-panel-desc">Match units to your training CSV. If a feature is missing in the form but required by an older model, zeros are sent—prefer retraining on a consistent schema.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        {% if not model %}
+        <div class="alert alert-warning d-flex align-items-start gap-2">
+          <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+          <div><strong>No crop model on disk.</strong> Complete training under <a href="{{ url_for('user.datasets') }}">Datasets &amp; training</a> first.</div>
+        </div>
+        {% else %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="user-chip user-chip-muted">Algorithm: {{ model.algorithm }}</span>
+          <span class="user-chip user-chip-muted">Hold-out accuracy: {{ (model.accuracy or 0)|round(3) }}</span>
+        </div>
+        {% endif %}
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Optional farm attribution</label>
+            <select name="farm_id" class="form-select">
+              <option value="">— None —</option>
+              {% for f in farms %}<option value="{{ f.id }}">{{ f.farm_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-4">
+              <label class="form-label">N (nitrogen)</label>
+              <input type="number" step="1" name="N" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-4">
+              <label class="form-label">P (phosphorus)</label>
+              <input type="number" step="1" name="P" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-4">
+              <label class="form-label">K (potassium)</label>
+              <input type="number" step="1" name="K" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Temperature (°C)</label>
+              <input type="number" step="0.1" name="temperature" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Humidity (%)</label>
+              <input type="number" step="0.1" name="humidity" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Rainfall (mm)</label>
+              <input type="number" step="0.1" name="rainfall" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Soil pH</label>
+              <input type="number" step="0.01" name="ph" class="form-control" required {% if not model %}disabled{% endif %}>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-agri px-4" {% if not model %}disabled{% endif %}>Run recommendation</button>
+          </div>
+        </form>
+        {% if result %}
+        <div class="alert alert-success mt-4 mb-0">
+          <strong>Recommended crop:</strong> <span class="fs-5">{{ result }}</span>
+          <div class="small mt-2 mb-0">Saved to prediction history with timestamp and optional farm link.</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="user-aside-help mb-3">
+      <h6>Interpretation</h6>
+      <p class="mb-2">Accuracy reflects hold-out evaluation on your last training split; highly imbalanced or noisy CSVs may show low scores—consider more records or cleaner labels.</p>
+      <p class="mb-0 small">Predictions are advisory. Always validate against local agronomic advice and seed availability.</p>
+    </div>
+    <div class="user-panel">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0 small">Feature checklist</h2></div>
+      <div class="user-panel-body small">
+        <ul class="mb-0 ps-3">
+          <li class="mb-1"><code>N, P, K</code> — soil test or fertilizer planning numbers</li>
+          <li class="mb-1"><code>temperature, humidity</code> — typical growth-period averages</li>
+          <li class="mb-1"><code>rainfall</code> — cumulative or seasonal total per your CSV convention</li>
+          <li><code>ph</code> — water/soil reaction in standard pH scale</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

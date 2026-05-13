@@ -1,0 +1,76 @@
+{% extends "user/base_user.html" %}
+{% block title %}Health &amp; risk check — AgriMonitor Pro{% endblock %}
+{% block user_page_title %}Crop health &amp; risk check{% endblock %}
+{% block user_subtitle %}When the training CSV includes a <code>risk_level</code> target (e.g. Low / Medium / High), a classifier suggests a risk band from your monitoring-style inputs.{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Risk check</li>
+{% endblock %}
+{% block user_body %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="user-panel">
+      <div class="user-panel-header">
+        <div>
+          <h2 class="user-panel-title">Parameters</h2>
+          <p class="user-panel-desc">Supply the full feature vector expected by the saved model. Numeric fields accept decimals; categorical fields (e.g. crop name) must match training vocabulary when encoded.</p>
+        </div>
+      </div>
+      <div class="user-panel-body">
+        {% if not model %}
+        <div class="alert alert-warning border-0 shadow-sm">
+          <h3 class="h6 alert-heading fw-bold mb-2">Risk check is not available yet</h3>
+          <p class="mb-2 small">This page needs a <strong>trained risk classifier</strong>. Training only creates it if your spreadsheet has a column named <code>risk_level</code> (e.g. Low, Medium, High).</p>
+          <ol class="small mb-3 ps-3">
+            <li>Open <strong>Datasets &amp; training</strong> in the sidebar.</li>
+            <li>Use a CSV that includes <code>risk_level</code> plus soil/weather features (same style as your crop data). Plain Kaggle crop-only files often do not include this column.</li>
+            <li>Click <strong>Train models</strong> and wait until it finishes.</li>
+            <li>Return here — inputs and <strong>Assess risk</strong> will activate.</li>
+          </ol>
+          <a href="{{ url_for('user.datasets') }}" class="btn btn-dark btn-sm">Go to Datasets &amp; training</a>
+        </div>
+        {% else %}
+        <p class="small text-muted mb-3">Hold-out accuracy: <strong>{{ (model.accuracy or 0)|round(3) }}</strong></p>
+        {% endif %}
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Farm (optional)</label>
+            <select name="farm_id" class="form-select">
+              <option value="">—</option>
+              {% for f in farms %}<option value="{{ f.id }}">{{ f.farm_name }}</option>{% endfor %}
+            </select>
+          </div>
+          {% for c in feature_cols %}
+          <div class="mb-3">
+            <label class="form-label"><code>{{ c }}</code></label>
+            <input type="text" name="{{ c }}" class="form-control" required {% if not model %}disabled{% endif %}>
+          </div>
+          {% endfor %}
+          {% if not feature_cols and model %}
+          <p class="text-muted small">Retrain to refresh feature metadata.</p>
+          {% endif %}
+          <button type="submit" class="btn btn-agri px-4" {% if not model %}disabled{% endif %}>Assess risk</button>
+        </form>
+        {% if result %}
+        <div class="alert alert-warning mt-4 mb-0 border-warning">
+          <strong>Predicted risk band:</strong> <span class="fs-5">{{ result }}</span>
+          <p class="small mt-2 mb-0">Stored under disease/risk records and prediction history. Review trends alongside weather and nutrition data.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="user-aside-help mb-3">
+      <h6>Disclaimer</h6>
+      <p class="small mb-0">Risk labels depend entirely on historical patterns in your CSV. They do not replace scouting, pathology lab tests, or pesticide guidance.</p>
+    </div>
+    <div class="user-panel">
+      <div class="user-panel-header py-2"><h2 class="user-panel-title mb-0 small">Workflow tip</h2></div>
+      <div class="user-panel-body small">
+        Capture the same reading in <strong>Crop monitoring entry</strong> first if you want identical numbers in both structured logs and ML inputs.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

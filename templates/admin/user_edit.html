@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit user — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit user{% endblock %}
+{% block admin_subtitle %}Update profile fields, activation, optional password reset, and security question. Username cannot be changed here to preserve login keys.{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+<li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:640px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Full name</label><input name="full_name" class="form-control" value="{{ user.full_name }}"></div>
+      <div class="mb-2"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ user.email }}"></div>
+      <div class="mb-2"><label class="form-label">Username</label><input class="form-control" value="{{ user.username }}" disabled></div>
+      <div class="mb-2"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ user.phone or '' }}"></div>
+      <div class="mb-2"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2">{{ user.address or '' }}</textarea></div>
+      <div class="mb-2"><label class="form-label">New password (optional)</label><input type="password" name="new_password" class="form-control" minlength="6"></div>
+      <div class="mb-2"><label class="form-label">Security question</label><input name="security_question" class="form-control" value="{{ user.security_question or '' }}"></div>
+      <div class="mb-2"><label class="form-label">New security answer (optional)</label><input name="security_answer" class="form-control" placeholder="Sets new answer if filled"></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" {{ 'checked' if user.is_active }}><label class="form-check-label" for="act">Active</label></div>
+      <button type="submit" class="btn btn-dark">Save</button>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

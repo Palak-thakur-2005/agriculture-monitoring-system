@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Data cleaning — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Data cleaning &amp; inspection{% endblock %}
+{% block admin_subtitle %}Inspect missing values, dtypes, and duplicates on the <strong>active</strong> training CSV. Running the cleaner drops empty-all rows, deduplicates, and writes a timestamped file under <code>data/cleaned/</code>.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Data cleaning</li>{% endblock %}
+{% block admin_body %}
+<p class="small text-muted">Active path: <code>{{ csv_path or 'none resolved' }}</code></p>
+{% if inspection %}
+<div class="admin-panel mb-3">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Inspection snapshot</h2></div>
+  <div class="admin-panel-body">
+    <p class="mb-2">Rows: <strong>{{ inspection.rows }}</strong> · Duplicate rows: <strong>{{ inspection.duplicate_rows }}</strong></p>
+    <h6 class="small text-uppercase text-muted">Missing per column</h6>
+    <pre class="code-block-admin small">{{ inspection.missing }}</pre>
+    <h6 class="small text-uppercase text-muted mt-3">Dtypes</h6>
+    <pre class="code-block-admin small">{{ inspection.dtypes }}</pre>
+  </div>
+</div>
+{% endif %}
+<form method="post"><button type="submit" class="btn btn-dark">Run clean &amp; save CSV</button></form>
+{% if cleaned_path %}<p class="mt-2 text-success small mb-0">Last output: <code>{{ cleaned_path }}</code></p>{% endif %}
+{% endblock %}

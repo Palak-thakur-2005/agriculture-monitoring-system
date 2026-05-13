@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Parameter ranges — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Validation ranges{% endblock %}
+{% block admin_subtitle %}Keys must match user crop-entry validation (e.g. temperature, nitrogen). Edit or delete rows; creating duplicates merges by key.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Parameters</li>{% endblock %}
+{% block admin_body %}
+<div class="admin-panel mb-4">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Add / upsert by key</h2></div>
+  <div class="admin-panel-body">
+    <form method="post" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label small">Key</label><input name="parameter_key" class="form-control form-control-sm" placeholder="temperature" required></div>
+      <div class="col-md-3"><label class="form-label small">Label</label><input name="label" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><label class="form-label small">Min</label><input type="number" step="any" name="min_value" class="form-control form-control-sm" required></div>
+      <div class="col-md-2"><label class="form-label small">Max</label><input type="number" step="any" name="max_value" class="form-control form-control-sm" required></div>
+      <div class="col-auto"><button class="btn btn-dark btn-sm" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+<div class="admin-panel">
+  <div class="admin-panel-body p-0">
+    <div class="admin-table-wrap border-0 rounded-0">
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>Key</th><th>Label</th><th>Min</th><th>Max</th><th class="text-end">CRUD</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td><code>{{ r.parameter_key }}</code></td>
+            <td>{{ r.label }}</td>
+            <td>{{ r.min_value }}</td>
+            <td>{{ r.max_value }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('admin.parameter_edit', pid=r.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.parameter_delete', pid=r.id) }}" onsubmit="return confirm('Delete rule?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

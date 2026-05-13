@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Notices — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Internal notices{% endblock %}
+{% block admin_subtitle %}Create broadcasts for the user portal dashboard. Toggle visibility or delete outdated items.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Notices</li>{% endblock %}
+{% block admin_body %}
+<div class="admin-panel mb-4">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Compose</h2></div>
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Title</label><input name="title" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label">Body</label><textarea name="body" class="form-control" rows="4" required></textarea></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="na" checked><label class="form-check-label" for="na">Visible to users</label></div>
+      <button type="submit" class="btn btn-dark btn-sm">Post</button>
+    </form>
+  </div>
+</div>
+<div class="admin-panel">
+  <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">Published (recent)</h2></div>
+  <div class="admin-panel-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>When</th><th>Title</th><th>Visible</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for n in items %}
+        <tr>
+          <td class="small">{{ n.created_at.strftime('%Y-%m-%d') if n.created_at else '' }}</td>
+          <td>{{ n.title }}</td>
+          <td>{% if n.is_active %}<span class="text-success">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('admin.notification_edit', nid=n.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.notification_toggle', nid=n.id) }}"><button class="btn btn-sm btn-outline-secondary" type="submit">Toggle</button></form>
+            <form class="d-inline" method="post" action="{{ url_for('admin.notification_delete', nid=n.id) }}" onsubmit="return confirm('Delete notice?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

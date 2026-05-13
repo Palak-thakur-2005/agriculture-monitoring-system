@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reports — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Reports &amp; export{% endblock %}
+{% block admin_subtitle %}Download high-level operational summaries for audits. For deep dives use per-module CSV exports or database backup.{% endblock %}
+{% block admin_breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Reports</li>{% endblock %}
+{% block admin_body %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="admin-panel h-100">
+      <div class="admin-panel-body">
+        <h3 class="h6">Snapshot counts</h3>
+        <ul class="small mb-3">
+          <li>Users: <strong>{{ users }}</strong></li>
+          <li>Farms: <strong>{{ farms }}</strong></li>
+          <li>Predictions: <strong>{{ preds }}</strong></li>
+          <li>Active datasets: <strong>{{ datasets }}</strong></li>
+        </ul>
+        <a class="btn btn-outline-dark btn-sm w-100 mb-2" href="{{ url_for('admin.reports_export', format='csv') }}">Download CSV summary</a>
+        <a class="btn btn-dark btn-sm w-100" href="{{ url_for('admin.reports_export', format='pdf') }}">Download PDF summary</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="admin-panel">
+      <div class="admin-panel-header"><h2 class="admin-panel-title mb-0">What is included</h2></div>
+      <div class="admin-panel-body small">
+        <p class="mb-2">The CSV/PDF bundle contains headline metrics only. For user-level prediction dumps, train an internal BI process from the SQLite backup or extend export scripts.</p>
+        <p class="mb-0">Recommended workflow: weekly <a href="{{ url_for('admin.backup') }}">JSON + SQLite backup</a>, monthly PDF summary for stakeholders.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

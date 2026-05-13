@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit notice — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit notice{% endblock %}
+{% block admin_subtitle %}Notice #{{ item.id }}{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.notifications') }}">Notices</a></li>
+<li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:640px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Title</label><input name="title" class="form-control" value="{{ item.title }}" required></div>
+      <div class="mb-2"><label class="form-label">Body</label><textarea name="body" class="form-control" rows="5" required>{{ item.body or '' }}</textarea></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" {{ 'checked' if item.is_active }}><label class="form-check-label" for="act">Visible</label></div>
+      <button type="submit" class="btn btn-dark">Save</button>
+      <a href="{{ url_for('admin.notifications') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit feedback — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Edit feedback ticket{% endblock %}
+{% block admin_subtitle %}Ticket #{{ item.id }} · User {{ item.user.username }}{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.feedback_list') }}">Feedback</a></li>
+<li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:720px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Subject</label><input name="subject" class="form-control" value="{{ item.subject or '' }}"></div>
+      <div class="mb-2"><label class="form-label">Message</label><textarea name="message" class="form-control" rows="5" required>{{ item.message }}</textarea></div>
+      <div class="mb-2"><label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="pending" {{ 'selected' if item.status=='pending' }}>pending</option>
+          <option value="resolved" {{ 'selected' if item.status=='resolved' }}>resolved</option>
+        </select>
+      </div>
+      <div class="mb-3"><label class="form-label">Admin response</label><textarea name="admin_response" class="form-control" rows="4">{{ item.admin_response or '' }}</textarea></div>
+      <button type="submit" class="btn btn-dark">Save</button>
+      <a href="{{ url_for('admin.feedback_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

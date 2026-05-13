@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}AgriMonitor Pro — Smart Agriculture Monitoring{% endblock %}
+{% block content %}
+<section class="hero-landing">
+  <div class="container position-relative" style="z-index:1">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="stat-pill mb-3 d-inline-block">Enterprise-grade crop intelligence</span>
+        <h1 class="display-4 fw-bold mb-3">Monitor crops, soil, and yield with confidence</h1>
+        <p class="lead opacity-90 mb-4">Train models on your local Kaggle-style dataset, run predictions offline, and keep every farm record organized — built for serious agricultural operations.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('auth.signup') }}" class="btn btn-light btn-lg fw-semibold px-4">Get started</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-agri btn-lg">Sign in</a>
+        </div>
+      </div>
+      <div class="col-lg-5 mt-5 mt-lg-0">
+        <div class="card card-agri p-4 text-dark">
+          <h5 class="fw-bold text-success mb-3">Why AgriMonitor Pro?</h5>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2">✓ Local ML training — no external API dependency</li>
+            <li class="mb-2">✓ Full audit trail for predictions &amp; soil tests</li>
+            <li class="mb-2">✓ Role-based admin control &amp; dataset governance</li>
+            <li>✓ PDF &amp; CSV reporting for compliance-ready documentation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything your operation needs</h2>
+      <p class="text-muted mx-auto" style="max-width:640px">From farm registration to model deployment, we cover the full monitoring lifecycle in one cohesive platform.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-agri p-4 h-100">
+          <div class="text-success fs-3 mb-2">◆</div>
+          <h5 class="fw-bold">Data &amp; ML</h5>
+          <p class="text-muted small mb-0">Preprocessing, duplicate handling, encoding, train/test split, and persistent model files for crop, yield, and risk.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-agri p-4 h-100">
+          <div class="text-success fs-3 mb-2">◇</div>
+          <h5 class="fw-bold">Monitoring</h5>
+          <p class="text-muted small mb-0">Record weather, soil NPK, pH, moisture, and seasonal crop data with validation against admin-defined ranges.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-agri p-4 h-100">
+          <div class="text-success fs-3 mb-2">○</div>
+          <h5 class="fw-bold">Insights</h5>
+          <p class="text-muted small mb-0">Charts from matplotlib, downloadable reports, and a full prediction history with search and filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if notices %}
+<section class="section-muted py-4">
+  <div class="container">
+    <h5 class="fw-bold mb-3">Announcements</h5>
+    <div class="row g-3">
+      {% for n in notices %}
+      <div class="col-md-6">
+        <div class="card card-agri p-3">
+          <strong>{{ n.title }}</strong>
+          <p class="small text-muted mb-0 mt-1">{{ n.body }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5 bg-white border-top">
+  <div class="container text-center">
+    <h3 class="fw-bold mb-3">Ready to digitize your fields?</h3>
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-agri btn-lg px-5">Create your account</a>
+  </div>
+</section>
+{% endblock %}

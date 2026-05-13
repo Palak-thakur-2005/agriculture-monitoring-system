@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Create user — AgriMonitor Pro{% endblock %}
+{% block admin_heading %}Create user account{% endblock %}
+{% block admin_subtitle %}Provision credentials and optional security question for password recovery.{% endblock %}
+{% block admin_breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+<li class="breadcrumb-item active" aria-current="page">Create</li>
+{% endblock %}
+{% block admin_body %}
+<div class="admin-panel" style="max-width:640px">
+  <div class="admin-panel-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Full name</label><input name="full_name" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label">Username</label><input name="username" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label">Phone</label><input name="phone" class="form-control"></div>
+      <div class="mb-2"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+      <div class="mb-2"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required minlength="6"></div>
+      <div class="mb-2"><label class="form-label">Confirm password</label><input type="password" name="confirm_password" class="form-control" required></div>
+      <div class="mb-2"><label class="form-label">Security question</label><input name="security_question" class="form-control"></div>
+      <div class="mb-3"><label class="form-label">Security answer</label><input name="security_answer" class="form-control"></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" checked><label class="form-check-label" for="act">Account active</label></div>
+      <button type="submit" class="btn btn-dark">Create</button>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
